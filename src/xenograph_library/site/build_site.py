@@ -1248,9 +1248,10 @@ class Site(BR.BrowsePages):
         return re.sub(r'href="([^"]*)"', fix_href, out)
 
     def narrative_path(self, ev):
-        """docs/.../<slug>-narrative.md next to an event's or a collection's write_up, if it exists."""
+        """docs/.../<slug>-narrative.md next to an event's or a collection's write_up, if it exists. Never for a short entry
+        (stub): it gets no narrative page, even with a file, so nothing may link to or list one."""
         wu = ev.get("write_up")
-        if not wu:
+        if not wu or self.is_stub(ev):
             return None
         rel = os.path.join(os.path.dirname(wu), os.path.splitext(os.path.basename(wu))[0] + "-narrative.md")
         rel = rel.replace(os.sep, "/")
