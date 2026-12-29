@@ -96,7 +96,7 @@ python tests/test_reader.py
 
 `tests/rehearsal.py` runs the librarian's rehearsal on copies of two rooms of the records repository and the ghost
 fixtures (moves, stops and resumes, undo, split and merge, withdraw, merge-ids, inventory); it needs a checkout of the
-records repository and of the catalog and takes about an hour.
+records repository and of the catalog and takes about half an hour.
 
 `.github/workflows/test.yml` runs the cheap checks first (unit tests and fixtures), then the toolkit against the
 present public records repository.
