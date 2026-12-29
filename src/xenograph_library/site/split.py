@@ -97,8 +97,10 @@ class Split:
         return None
 
     # ---------------------------------------------------------------- links
-    def relink(self, text):
-        """Point links to record pages, record JSON and hosted pictures at the part that holds them."""
+    def relink(self, text, pictures_only=False):
+        """Point links to record pages, record JSON and hosted pictures at the part that holds them (only hosted
+        pictures with pictures_only: a library's generated files keep permanent addresses, but a picture cannot
+        forward, so it is linked in its record's room)."""
         def sub(m):
             base, sec, slug, api, dsec, dslug, pic = m.groups()
             if sec:
@@ -109,7 +111,7 @@ class Split:
                 c = self.code_for(dsec, dslug)
             else:
                 c = self.records.get(self.pictures.get(pic, ""))
-            if c is None:
+            if c is None or (pictures_only and not pic):
                 return m.group(0)
             if self.library and not pic and (c != self.code or api or dsec):
                 return m.group(0)            # pictures stay in their record's room: an image cannot forward
@@ -118,8 +120,8 @@ class Split:
         return self.rx.sub(sub, text)
 
     def relinks(self, path):
-        """Whether a written file is relinked: not in a library's generated paths (/api/, /data/ ...), whose files
-        carry permanent addresses. (On a library's front desk relink() changes only hosted pictures.) The `records`
+        """Whether a written file is relinked in full: not in a library's generated paths (/api/, /data/ ...), whose
+        files carry permanent addresses and get only their pictures relinked. The `records`
         repository holds only forwarding pages; a room's own /records/<id>/ pages are room pages and are relinked."""
         if not self.library:
             return True

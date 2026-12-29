@@ -1,7 +1,7 @@
 """Reservations and the wants list, both files in the catalog.
 
 Reservations (reservations/<key>.json): before a case is written up, whoever writes it reserves it (a date and a
-place, or an ID), so two people or jobs do not write the same case. One file per case: two reservations of one case
+place, or an ID), so two contributors do not write the same case. One file per case: two reservations of one case
 are two commits adding the same file with different contents, so the second push is refused as not fast-forward, and
 after a pull its rebase stops on an add/add conflict: the reservation was taken first by someone else. A reservation
 expires by itself (`expires`); `library catalog check` reports expired and double ones.

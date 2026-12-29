@@ -1486,8 +1486,8 @@ class Site(BR.BrowsePages):
         rel = path.lstrip("/")
         if rel == "" or rel.endswith("/"):
             rel += "index.html"
-        if self.split and self.split.relinks("/" + rel):
-            text = self.split.relink(text)
+        if self.split:
+            text = self.split.relink(text, pictures_only=not self.split.relinks("/" + rel))
         full = os.path.join(self.out, *rel.split("/"))
         if self._writer is None:
             self._writer = concurrent.futures.ThreadPoolExecutor(max_workers=8, thread_name_prefix="write")
@@ -3702,6 +3702,10 @@ class Site(BR.BrowsePages):
                         if sp.forwards(path):
                             self.write(path, sp.forward_page(sp.room_url(rid, path), self.base + path,
                                                              self.title_of(rid)))
+                            if self.narrative_path(self.by_id[rid][1]):     # its narrative page has an address too
+                                sub = path + "narrative/"
+                                self.write(sub, sp.forward_page(sp.room_url(rid, sub), self.base + sub,
+                                                                self.title_of(rid) + ": narrative"))
                         continue
                     self.write(path, sp.forward_page(path, self.base + path, self.title_of(rid)))   # relinked by write()
             return
@@ -3720,6 +3724,10 @@ class Site(BR.BrowsePages):
                 path = self.rec_url(rid)
                 target = sp.parts[names.index(to)]["base"].rstrip("/") + path
                 self.write(path, sp.forward_page(target, self.base + path, self.title_of(rid)))
+                if self.narrative_path(self.by_id[rid][1]):
+                    self.write(path + "narrative/", sp.forward_page(target + "narrative/",
+                                                                    self.base + path + "narrative/",
+                                                                    self.title_of(rid) + ": narrative"))
         urls = sorted(set(self.pages))
         files = []
         n = SEO.SITEMAP_CHUNK
