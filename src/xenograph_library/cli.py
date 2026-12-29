@@ -12,8 +12,8 @@ import sys
 
 from xenograph_library import __version__, scripts
 
-# command words -> (toolkit script, one line of help). Only commands that exist are listed: the librarian commands
-# of stage 2 (add-shelf, move, split, merge ...) are specified in docs/librarian.md and are not part of the program.
+# command words -> (toolkit script, one line of help). Only commands that exist are listed; the librarian commands
+# (docs/librarian.md) are in librarian/cli.py.
 SCRIPTS = {
     ("validate",): ("validate/validate.py", "check records: schema, references, wording, privacy (exit 1 on errors)"),
     ("tidy",): ("build/tidy.py", "sort timelines and refresh generated counts (--check: report only)"),
@@ -32,6 +32,10 @@ OTHER = {
     ("catalog", "check"): "check a catalog (and, with --stacks, that it matches the records)",
     ("version",): "print the toolkit version",
 }
+from xenograph_library.librarian.cli import COMMANDS as LIBRARIAN  # noqa: E402
+
+for _w, _h in LIBRARIAN.items():
+    OTHER[(_w,)] = _h
 TAKES_DATA = {("validate",), ("build", "tables"), ("build", "site"), ("check-site",), ("split", "partition")}
 RECORD_FOLDERS = ("reports", "documents", "events", "people", "analyses")
 
@@ -114,6 +118,9 @@ def main(argv=None):
     if words[0] == "catalog":
         from xenograph_library.catalog import cli as catalog_cli
         return catalog_cli.main(words[1], rest)
+    if len(words) == 1 and words[0] in LIBRARIAN:
+        from xenograph_library.librarian import cli as librarian_cli
+        return librarian_cli.main(words[0], rest)
     return scripts.run(SCRIPTS[words][0], rest)
 
 

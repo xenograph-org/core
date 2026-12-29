@@ -14,17 +14,31 @@ import yaml
 from xenograph_library import __version__, scripts
 
 FORMAT = 1
-KINDS = ("stacks", "room", "front", "core", "catalog")
+KINDS = ("stacks", "room", "front", "core", "catalog", "generated")
 SHELF_STATUS = ("planned", "open", "full", "retired")
 CARD_STATUS = ("live", "moved", "merged", "withdrawn")
 CARD_KEYS = ("id", "type", "title", "date", "place", "topics", "stacks", "path", "room", "status", "earlier")
 # operations the move log can record (written by the stage 2 commands of docs/librarian.md, or by hand)
 LOG_OPS = ("add-shelf", "move", "split", "merge", "checkout", "inventory", "withdraw", "merge-ids", "edition",
            "retire-shelf")
-LOG_STATES = ("started", "copied", "published", "flipped", "forwarded", "done", "undone")
+# `undoing`: an undo that waits for something to be published (its line names the undo step); `undone` ends it
+LOG_STATES = ("started", "copied", "published", "flipped", "forwarded", "done", "undoing", "undone")
+STEP_ORDER = ("started", "copied", "published", "flipped", "forwarded", "done")
 # a card that is not live keeps its ID reserved: the log entry that ended it
 END_OPS = {"withdraw": "withdrawn", "merge-ids": "merged", "move": "moved"}
 TITLE_MAX = 120
+# Generated repositories serve one path at the root of the domain (a project site of the organization answers at
+# /<repository name>/): `api` serves /api/ (today's /api/v1/), `data` serves /data/, `records` serves the forwarding
+# pages at /records/<id>/. Their size is estimated per live card until measured (bytes per card, measured on the
+# single site at v0.247.0: API 298 MB and /data 202 MB for 66,211 records; a forwarding page is about 740 bytes).
+GENERATED_BYTES = {"api": 4500, "data": 3050, "records": 760}
+# Top-level paths the front desk writes. A room or generated repository with one of these names would hide the
+# front desk's folder (GitHub Pages serves a project site at /<name>/ before the organization site's folder).
+FRONT_PATHS = ("about", "assets", "blue-book", "categories", "claims", "collections", "countries", "events",
+               "government", "kinds", "media", "pagefind", "proceedings", "search", "stubs", "topics", "years",
+               "404.html", "index.html", "favicon.svg", "robots.txt", "llms.txt", "llms-full.txt")
+# the paths the front desk build also writes but hands to a generated repository of that name when there is one
+FRONT_HANDOVER = ("api", "data", "records")
 
 
 class CatalogError(Exception):
@@ -97,6 +111,19 @@ class Shelves:
                 rule = s.get("rule")
                 if rule != "shared" and not isinstance(rule, dict):
                     self.problems.append(("bad-shelf", where, f"{name}: rule must be 'shared' or {{from, to}}"))
+            if s.get("kind") in ("room", "generated") and name in FRONT_PATHS:
+                self.problems.append(("bad-shelf", where, f"{name}: the front desk writes /{name}; a repository of "
+                                                          "that name would hide it"))
+            if s.get("kind") == "generated":
+                if s.get("serves") != f"/{name}/":
+                    self.problems.append(("bad-shelf", where, f"{name}: a generated repository serves /{name}/ "
+                                                              f"(serves: /{name}/), the path its name gives it"))
+                if s.get("from") not in ("rooms", "catalog"):
+                    self.problems.append(("bad-shelf", where, f"{name}: from must be rooms or catalog"))
+                lim = s.get("limit") or {}
+                if not lim.get("mb") or not lim.get("alarm_mb") or lim["alarm_mb"] >= lim["mb"]:
+                    self.problems.append(("bad-shelf", where, f"{name}: a generated repository needs limit "
+                                                              "{mb, alarm_mb} with the alarm below the limit"))
             if not str(s.get("holds") or "").strip():
                 self.problems.append(("bad-shelf", where, f"{name}: say what belongs there (holds)"))
         for topic in sorted({s.get("topic") for s in self.list if s.get("kind") == "room"} - {None}):
@@ -350,9 +377,15 @@ def log_effects(log):
     by_shelf = collections.defaultdict(list)
     ended = {}
     for n, e in operations(log):
+        op, date = e.get("op"), e.get("date")
+        if op in ("withdraw", "merge-ids") and e.get("state") in ("flipped", "forwarded"):
+            # the record has left its stacks and the address shows the notice (or forwards): the card says so from
+            # the flip on, so the catalog never loses the ID in between
+            for rid in e.get("ids") or []:
+                ended[rid] = ("withdrawn" if op == "withdraw" else "merged", e)
+            continue
         if e.get("state") != "done":
             continue
-        op, date = e.get("op"), e.get("date")
         src = e.get("from")
         if op in ("move", "checkout") and e.get("ids"):
             if e.get("to") is None and op == "move":
@@ -369,8 +402,27 @@ def log_effects(log):
                 ended[rid] = ("merged", e)
         elif op in ("split", "merge") and src:
             for into in e.get("into") or ([e["to"]] if e.get("to") else []):
-                by_shelf[into].append({"shelf": src, "until": date, "log": e.get("n", n)})
+                for one in (src if isinstance(src, list) else [src]):
+                    if one != into:
+                        by_shelf[into].append({"shelf": one, "until": date, "log": e.get("n", n)})
     return by_id, by_shelf, ended
+
+
+def in_transit(log, shelves):
+    """{id: stacks shelf that holds the record's one home} for records of an open move between stacks shelves: both
+    copies exist from `copied` to `done`; the source counts until the flip, the target from it."""
+    stacks_names = {s["name"] for s in shelves.of_kind("stacks")}
+    out = {}
+    for _n, e in operations(log):
+        if e.get("op") not in ("move", "split", "merge") or e.get("state") in ("done", "undone", None):
+            continue
+        src, dst = e.get("from"), e.get("to")
+        if src not in stacks_names or dst not in stacks_names:
+            continue
+        flipped = e.get("state") in ("flipped", "forwarded")      # (while undoing, the source counts again)
+        for rid in e.get("ids") or []:
+            out[rid] = dst if flipped else src
+    return out
 
 
 def build_cards(shelves, stacks_paths, pins, log):
@@ -379,6 +431,11 @@ def build_cards(shelves, stacks_paths, pins, log):
         raise CatalogError("; ".join(f"{w}: {m}" for _c, w, m in shelves.problems))
     PT = scripts.load("split/partition.py")
     stacks = load_stacks(shelves, stacks_paths)
+    home = in_transit(log, shelves)
+    for name, (p, d, recs) in list(stacks.items()):
+        if home:
+            recs = {t: [r for r in lst if home.get(r.get("id"), name) == name] for t, lst in recs.items()}
+            stacks[name] = (p, d, recs)
     pin_by_id = {p.get("id"): p for p in pins}
     by_id, by_shelf, ended = log_effects(log)
     topic_recs = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -439,6 +496,10 @@ def summary(shelves, cards, stacks, room_bytes=None):
             b = sum((room_bytes or {}).get(c["id"]) or PT.TYPE_AVG.get(c["type"], 20000) for c in mine)
             sizes[name] = {"kind": kind, "records": len(mine), "mb": round(b / 1e6, 1),
                            "estimated": not room_bytes}
+        elif kind == "generated":
+            live = sum(1 for c in cards if c["status"] == "live")
+            per = s.get("bytes_per_record") or GENERATED_BYTES.get(name, 1000)
+            sizes[name] = {"kind": kind, "records": live, "mb": round(live * per / 1e6, 1), "estimated": True}
     return {"format": FORMAT, "toolkit": __version__, "cards": len(cards), "by_status": dict(sorted(by_status.items())),
             "by_type": dict(sorted(by_type.items())), "card_shards": shelves.card_shards,
             "address_shards": shelves.address_shards, "shelves": sizes}
@@ -457,10 +518,14 @@ def address_files(shelves, cards):
     for c in cards:
         if c["status"] == "live" and c["room"] in code:
             out.setdefault(shard_name(safe_id(c["id"]), n), {})[safe_id(c["id"])] = code[c["room"]]
-    files = {"where/parts.json": json.dumps({
-        "index_version": 1, "parts": parts, "shards": n, "hash": "fnv1a32 of the record file id, mod shards",
-        "where": "/api/v1/where/{shard}.json", "record": "{base}api/v1/records/{file_id}.json",
-        "page": "{base}{section}/{slug}/"}, indent=1) + "\n"}
+    head = {"index_version": 1, "parts": parts, "shards": n, "hash": "fnv1a32 of the record file id, mod shards",
+            "where": "/api/v1/where/{shard}.json", "record": "{base}api/v1/records/{file_id}.json",
+            "page": "{base}{section}/{slug}/"}
+    gen = {s["name"]: s.get("serves") for s in shelves.of_kind("generated") if s.get("status") in ("open", "full")}
+    if gen:
+        # a library: these paths are served at the root by generated repositories (site/split.py reads this)
+        head.update({"generated": dict(sorted(gen.items())), "record": "/api/v1/records/{file_id}.json"})
+    files = {"where/parts.json": json.dumps(head, indent=1) + "\n"}
     for s in range(n):
         name = shard_name_n(s, n)
         files[f"where/{name}.json"] = json.dumps(out.get(name, {}), separators=(",", ":"), sort_keys=True)
@@ -701,6 +766,11 @@ def check(catalog, stacks_paths=None, room_bytes=None):
                     diff = [k for k in set(have[rid]) | set(lst[0]) if have[rid].get(k) != lst[0].get(k)]
                     problem("stale-card", rid, f"differs from its record in {', '.join(sorted(diff))}")
             summ = summary(shelves, want, stacks, room_bytes)
+
+    # reservations and the wants list (files in the catalog, written by library reserve / library wants)
+    from xenograph_library.librarian import desk
+    for r in desk.check_reservations(catalog, set(ids)) + desk.check_wants(catalog, set(ids)):
+        res.append(r)
 
     # limits (from the summary: the stacks' files and bytes, the rooms' estimated size)
     for name, ent in sorted((summ.get("shelves") or {}).items()):

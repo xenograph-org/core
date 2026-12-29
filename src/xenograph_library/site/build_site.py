@@ -455,6 +455,12 @@ class Site(BR.BrowsePages):
         for extra in roots[1:]:
             for t, lst in XB.load_records(extra).items():
                 self.recs.setdefault(t, []).extend(lst)
+        if any(str(r).startswith(XB.ROOM_PREFIX) for r in roots):    # records from several rooms: one order, by ID
+            for t in self.recs:                                      # and one copy each (during a move, a record
+                one = {}                                             # is in two rooms)
+                for r in self.recs[t]:
+                    one.setdefault(r.get("id", ""), r)
+                self.recs[t] = [one[k] for k in sorted(one)]
         self.split = split
         if split:
             for pic in self.recs.get("picture") or []:
@@ -1480,7 +1486,7 @@ class Site(BR.BrowsePages):
         rel = path.lstrip("/")
         if rel == "" or rel.endswith("/"):
             rel += "index.html"
-        if self.split:
+        if self.split and self.split.relinks("/" + rel):
             text = self.split.relink(text)
         full = os.path.join(self.out, *rel.split("/"))
         if self._writer is None:
@@ -3448,7 +3454,8 @@ class Site(BR.BrowsePages):
     # ------------------------------------------------------------------ books and media
     def media_rows(self):
         if not hasattr(self, "_media"):
-            own = os.path.abspath(self.data_root) == os.path.join(REPO, "data")
+            own = os.path.abspath(self.data_root) == os.path.join(REPO, "data") or \
+                str(self.data_root).startswith(XB.ROOM_PREFIX)    # the front desk, from the rooms' records
             recs = {r["id"]: r for lst in self.recs.values() for r in lst}
             self._media = XM.rows(recs, os.path.join(REPO, "docs") if own else None)
         return self._media
@@ -3691,6 +3698,11 @@ class Site(BR.BrowsePages):
             for rid in sorted(self.by_id):
                 if sp.part_of(rid):
                     path = self.rec_url(rid)
+                    if sp.library:      # a library's records repository forwards /records/; links are not relinked
+                        if sp.forwards(path):
+                            self.write(path, sp.forward_page(sp.room_url(rid, path), self.base + path,
+                                                             self.title_of(rid)))
+                        continue
                     self.write(path, sp.forward_page(path, self.base + path, self.title_of(rid)))   # relinked by write()
             return
         # the part's own root (domain/<part>/): a plain page saying what the part holds, linking the front door
@@ -3701,6 +3713,13 @@ class Site(BR.BrowsePages):
                    f"<h1>{E(SITE_NAME)}</h1><p>This part of the website ({E(sp.part)}) holds the pages of {n_rec:,} "
                    "records. Browse and search everything from the <a href=\"/\">home page</a> or "
                    "<a href=\"/search/\">search</a>.</p></main></body></html>\n")
+        names = [p["name"] for p in sp.parts]
+        for rid in sorted(self.by_id):              # records that left this room: a forwarding page at the old address
+            to = sp.left.get(safe_id(rid))
+            if to in names and not sp.owns(rid):
+                path = self.rec_url(rid)
+                target = sp.parts[names.index(to)]["base"].rstrip("/") + path
+                self.write(path, sp.forward_page(target, self.base + path, self.title_of(rid)))
         urls = sorted(set(self.pages))
         files = []
         n = SEO.SITEMAP_CHUNK
@@ -3776,6 +3795,12 @@ def main(argv=None):
                     help="split builds: another topic's data folder, read for link titles only (repeatable)")
     ap.add_argument("--split-index", help="split builds: folder with index.json from `library split partition assign`, or a catalog's where/ folder")
     ap.add_argument("--part", help="split builds: the part to write ('front' for the front door)")
+    ap.add_argument("--from-room", action="append", default=[], metavar="DIR",
+                    help="read the records from a built reading room (its /api/v1/records/) instead of --data; "
+                         "repeat for every room (the front desk of a library is built this way)")
+    ap.add_argument("--forwards", metavar="FILE",
+                    help="split builds of a room: JSON {record file id: room} of records that left this room; each "
+                         "gets a forwarding page at its old address here")
     a = ap.parse_args(argv)
     out = os.path.abspath(a.out)
     if os.path.abspath(out) in (REPO, os.path.join(REPO, "data"), os.path.join(REPO, "build")):
@@ -3786,7 +3811,12 @@ def main(argv=None):
             raise SystemExit("--split-index and --part go together")
         SP = _load_module("xenograph_split", os.path.join(HERE, "split.py"))
         split = SP.Split(a.split_index, a.part, a.base_url)
+        if a.forwards:
+            with open(a.forwards, encoding="utf-8") as fh:
+                split.left = json.load(fh)
     roots = [os.path.abspath(a.data)] + [os.path.abspath(x) for x in a.also_data]
+    if a.from_room:
+        roots = [XB.ROOM_PREFIX + os.path.abspath(x) for x in a.from_room] + roots[1:]
     site = Site(out, a.base_url, a.repo_url, a.release or read_version(), roots if len(roots) > 1 else roots[0],
                 split=split)
     n = site.build(search=not a.no_search)

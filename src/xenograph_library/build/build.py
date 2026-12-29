@@ -126,7 +126,30 @@ XenoLoader.yaml_implicit_resolvers = {
 }
 
 
+ROOM_PREFIX = "room:"
+
+
+def load_room_records(site_dir):
+    """The records a built reading room publishes: /api/v1/records/<file_id>.json holds each record as in its
+    repository (its `record`, with `record_path`). The front desk is built from these (no stacks checkout)."""
+    recs = {t: [] for t in FOLDER_TYPES.values()}
+    d = os.path.join(site_dir, "api", "v1", "records")
+    for fn in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not fn.endswith(".json"):
+            continue
+        with open(os.path.join(d, fn), encoding="utf-8") as fh:
+            payload = json.load(fh)
+        doc = dict(payload["record"])
+        doc["_path"] = payload["record_path"]
+        recs.setdefault(payload["type"], []).append(doc)
+    for t in recs:
+        recs[t].sort(key=lambda r: r.get("id", ""))
+    return recs
+
+
 def load_records(data_root):
+    if str(data_root).startswith(ROOM_PREFIX):
+        return load_room_records(str(data_root)[len(ROOM_PREFIX):])
     recs = {t: [] for t in FOLDER_TYPES.values()}
     for dirpath, _d, files in os.walk(data_root):
         for fn in sorted(files):

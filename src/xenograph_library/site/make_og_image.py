@@ -66,11 +66,15 @@ def logo_colour(u, v):
 
 def draw(out_path, domain="xenograph.org"):
     """Write the PNG to out_path; returns its size in bytes. Drawing pixel by pixel takes several seconds, so the
-    PNG is kept in the repository's ignored cache/ folder, keyed by this script's own text and the domain."""
+    PNG is kept in a cache folder outside every repository (XENO_CACHE, else the system's temporary folder; the
+    toolkit's own folder is no place for it: the validator refuses a PNG there), keyed by this script's own text and
+    the domain."""
     import hashlib
     import os
+    import tempfile
     key = hashlib.sha256(open(__file__, "rb").read() + b"\0" + domain.encode("utf-8")).hexdigest()[:24]
-    cached = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cache", "og-image", key + ".png")
+    root = os.environ.get("XENO_CACHE") or os.path.join(tempfile.gettempdir(), "xenograph-cache")
+    cached = os.path.join(root, "og-image", key + ".png")
     try:
         with open(cached, "rb") as fh:
             png = fh.read()

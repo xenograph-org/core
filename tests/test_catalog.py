@@ -194,11 +194,11 @@ class MoveLog(unittest.TestCase):
 
 
 class Program(unittest.TestCase):
-    def test_stage_2_commands_do_not_exist(self):
+    def test_librarian_commands_are_not_catalog_subcommands(self):
         for cmd in ("add-shelf", "move", "split", "merge", "checkout", "inventory", "withdraw", "merge-ids",
                     "edition"):
-            self.assertEqual(cli.main([cmd]), 2, cmd)
             self.assertEqual(cli.main(["catalog", cmd]), 2, cmd)
+        self.assertEqual(cli.main(["no-such-command"]), 2)
 
     def test_data_may_name_a_repository(self):
         with tempfile.TemporaryDirectory() as repo:
