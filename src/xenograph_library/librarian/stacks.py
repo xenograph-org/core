@@ -129,21 +129,40 @@ class StacksOperation(engine.Operation):
 
     def validate(self, root, unknown_ok=()):
         """library validate on a worktree; the catalog's other live IDs are known IDs."""
-        ids = []
+        ids = set()
         for c in self.lib.cards().values():
-            if c.get("status") == "live" and c.get("stacks") != self.stacks_name() and c["id"] not in unknown_ok:
-                ids.append([c["id"], c.get("type")])
+            if c.get("status") == "live" and c.get("stacks") != self.stacks_name():
+                ids.add(c["id"])
         for extra in self.lib.known_ids_files:
-            ids += json.load(open(extra, encoding="utf-8"))
+            ids |= read_known_ids(extra)
         kf = os.path.join(self.lib.op_dir(self.n), "known-ids.json")
-        common.dump_json(kf, sorted({tuple(x) for x in ids if x[0] not in unknown_ok}))
-        s = self.lib.shelf(self.stacks_name())
-        data = os.path.join(root, *(s.get("data") or "data").split("/"))
-        out = None
+        common.dump_json(kf, sorted(ids - set(unknown_ok)))     # the validator's format: a JSON list of IDs
+        sub = (self.lib.shelf(self.stacks_name()).get("data") or "data").split("/")
+
+        def errors(tree):
+            code, out = common.run_library_status(["--repo", tree, "validate", "--data", os.path.join(tree, *sub),
+                                                   "-q", "--known-ids", kf])
+            return code, out, {ln.strip() for ln in out.splitlines() if ln.startswith("ERROR")}
+
+        code, out, after = errors(root)
+        if code == 0:
+            return out
+        # The branch has errors. Refuse only those the change adds: errors the stacks already had at the commit the
+        # branch starts from (a shelf validated against records it does not hold, say) are not this operation's.
+        base = os.path.join(self.lib.op_dir(self.n), "stacks-base")
+        if os.path.isdir(base):
+            common.git(root, "worktree", "remove", "--force", base, check=False)
+        common.git(root, "worktree", "add", "-q", "--detach", base, "HEAD~1")
         try:
-            out = common.run_library(["--repo", root, "validate", "--data", data, "-q", "--known-ids", kf])
-        except common.LibraryError as e:
-            raise common.LibraryError(f"the stacks branch does not validate:\n{str(e)[-1500:]}")
+            _c, _o, before = errors(base)
+        finally:
+            common.git(root, "worktree", "remove", "--force", base, check=False)
+        new = sorted(after - before)
+        if new or not after:
+            raise common.LibraryError("the stacks branch does not validate (errors this change adds):\n  "
+                                      + "\n  ".join((new or [out[-1500:]])[:20]))
+        print(f"validate: {len(after)} errors on the branch, all already present before the change "
+              f"({len(before)} before); none added")
         return out
 
     def cards_of_paths(self, rels):
@@ -239,8 +258,10 @@ class StacksOperation(engine.Operation):
         if at >= order.index("published"):
             steps.append(("stacks-restored", self.undo_stacks))
         if at >= order.index("flipped"):
+            # the cards first, then the rooms, then what is built from the rooms (front desk, api, data, records)
             steps.append(("catalog-restored", self.undo_catalog))
             steps.append(("rooms-restored", self.undo_rooms))
+            steps.append(("world-restored", self.undo_world))
         steps.append(("work-removed", self.undo_work))
         return steps
 
@@ -260,8 +281,11 @@ class StacksOperation(engine.Operation):
             raise common.LibraryError("catalog check after the undo: " + "; ".join(
                 f"{c} {w}: {m}" for _l, c, w, m in probs[:5]))
         lib.commit_catalog(f"library: undo of operation {self.n} ({self.op}): cards restored")
-        staged = rooms.stage_world(self, lib.catalog, "undo-flip")
-        return rooms.wait_for(lib, staged) or Done()
+        return Done()
+
+    def undo_world(self):
+        staged = rooms.stage_world(self, self.lib.catalog, "undo-flip")
+        return rooms.wait_for(self.lib, staged) or Done()
 
     def undo_rooms(self):
         staged = {r: rooms.stage_room(self, r, self.lib.catalog, "undo-rooms") for r in self.affected_rooms()}
@@ -527,9 +551,14 @@ class MoveStacks(StacksOperation):
         return rooms.wait_for(lib, staged) or Done()
 
 
-def known_ids(cards, skip_stacks=None):
-    return sorted([c["id"], c.get("type")] for c in cards.values()
-                  if c.get("status") == "live" and c.get("stacks") != skip_stacks)
+def read_known_ids(path):
+    """IDs from a known-IDs file: a JSON list of IDs, of [id, type] pairs, or {"ids": ...} (the front door's ids.json)."""
+    with open(path, encoding="utf-8") as fh:
+        k = json.load(fh)
+    if isinstance(k, dict):
+        k = k.get("ids") or []
+    return {x[0] if isinstance(x, (list, tuple)) else x for x in k}
+
 
 
 assert yaml  # (pyyaml is a dependency of the package)

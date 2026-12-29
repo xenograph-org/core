@@ -235,6 +235,87 @@ class Library_(Environment):
             self.assertEqual(lib.operation(n)["state"], "undone")
             self.assertEqual(differences(L.digest(), before), [])
 
+    def test_withdraw_shows_the_notice_then_undo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            L = Lib(tmp)
+            lib = L.lib()
+            rid = "rpt-test-ghost-2"
+            before = L.digest()
+            head = git(L.stacks, "rev-parse", "HEAD")
+            summary_before = common.load_json(os.path.join(L.catalog, "catalog.json"))
+            known = os.path.join(tmp, "known.json")
+            common.dump_json(known, [["doc-elsewhere-1", "document"]])     # the [id, type] form is accepted
+
+            def run(first, again):
+                code, argv = None, first
+                for _ in range(8):
+                    code = library("withdraw", *L.args(), *argv, "--apply")
+                    if code != 3:
+                        return code
+                    L.publish_staged(1)
+                    for br in ("library/op-1", "library/op-1-undo"):    # a reviewer merges the stacks branch
+                        if git(L.stacks, "branch", "--list", br):
+                            git(L.stacks, "merge", "-q", "--ff-only", br)
+                    argv = again
+                return code
+
+            ghost_known = os.path.join(HERE, "split", "known-ids.json")       # archive IDs the ghost records cite
+            more = ("--known-ids", known, "--known-ids", ghost_known)
+            self.assertEqual(run(("--ids", rid, "--reason", "test", "--privacy") + more, ("--resume", "1") + more), 0)
+            self.assertEqual(lib.operation(1)["state"], "done")
+            card = lib.cards()[rid]
+            self.assertEqual((card["status"], card["title"]), ("withdrawn", "A withdrawn record"))
+            code, body, _l = lib.sites.get(f"/records/{rid}/")
+            self.assertEqual(code, 200)
+            self.assertIn(b"withdrawn", body)
+            self.assertFalse(os.path.exists(os.path.join(L.stacks, "data", "reports", "document", "1952",
+                                                         rid + ".yaml")))
+            rep = checks.check_library(lib, L.catalog, L.sites)
+            self.assertEqual(rep["links"].get("broken", 0), 0, rep["broken_sample"])
+            self.assertEqual(run(("--undo", "1") + more, ("--undo", "1") + more), 0)
+            self.assertEqual(lib.operation(1)["state"], "undone")
+            self.assertEqual(lib.cards()[rid]["status"], "live")
+            self.assertEqual(git(L.stacks, "diff", "--stat", head, "HEAD"), "")
+            # the same bytes everywhere, except that catalog.json names the stacks commit, now the revert commit
+            self.assertEqual(differences(L.digest(), before), ["catalog.json"])
+            summary = common.load_json(os.path.join(L.catalog, "catalog.json"))
+            self.assertNotEqual(summary["shelves"]["ghosts-records"].pop("commit"),
+                                summary_before["shelves"]["ghosts-records"].pop("commit"))
+            self.assertEqual(summary, summary_before)
+
+    def test_merge_ids_forwards_the_dropped_address_then_undo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            L = Lib(tmp)
+            lib = L.lib()
+            keep, drop = "doc-test-ghost-1", "doc-test-ghost-2"
+            before = L.digest()
+            more = ("--known-ids", os.path.join(HERE, "split", "known-ids.json"))
+            undo = ("--undo", "1") + more
+            for argv, again in ((("--keep", keep, "--drop", drop, "--reason", "test") + more, ("--resume", "1") + more),
+                                (undo, undo)):
+                for _ in range(8):
+                    code = library("merge-ids", *L.args(), *argv, "--apply")
+                    if code != 3:
+                        break
+                    L.publish_staged(1)
+                    for br in ("library/op-1", "library/op-1-undo"):
+                        if git(L.stacks, "branch", "--list", br):
+                            git(L.stacks, "merge", "-q", "--ff-only", br)
+                    argv = again
+                self.assertEqual(code, 0)
+                if again[0] == "--resume":
+                    self.assertEqual(lib.operation(1)["state"], "done")
+                    card = lib.cards()[drop]
+                    self.assertEqual((card["status"], card["merged_into"]), ("merged", keep))
+                    final, fcode = checks.Sitesview(checks.View(L.sites)).follow(f"/records/{drop}/")
+                    self.assertEqual(fcode, 200)
+                    self.assertTrue(final.endswith(f"/records/{keep}/"), final)
+                    self.assertEqual(library("catalog", "check", L.catalog, "--stacks",
+                                             f"ghosts-records={L.stacks}"), 0)
+            self.assertEqual(lib.operation(1)["state"], "undone")
+            self.assertEqual(lib.cards()[drop]["status"], "live")
+            self.assertEqual(differences(L.digest(), before), ["catalog.json"])
+
     def test_add_shelf_and_undo(self):
         with tempfile.TemporaryDirectory() as tmp:
             L = Lib(tmp)

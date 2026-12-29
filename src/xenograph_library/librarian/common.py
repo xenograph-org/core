@@ -339,16 +339,21 @@ class Library:
         return out
 
 
-def run_library(argv):
-    """`library <argv>` in its own process (each build reads its data repository at start)."""
+def run_library_status(argv):
+    """`library <argv>` in its own process (each build reads its data repository at start): (exit code, output)."""
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     pkg = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env["PYTHONPATH"] = pkg + os.pathsep + env.get("PYTHONPATH", "")
     r = subprocess.run([sys.executable, "-m", "xenograph_library", *argv], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
-    if r.returncode != 0:
-        raise LibraryError(f"library {' '.join(argv[:4])} ... failed:\n{(r.stdout + r.stderr)[-3000:]}")
-    return r.stdout
+    return r.returncode, r.stdout + (r.stderr if r.returncode else "")
+
+
+def run_library(argv):
+    code, out = run_library_status(argv)
+    if code != 0:
+        raise LibraryError(f"library {' '.join(argv[:4])} ... failed:\n{out[-3000:]}")
+    return out
 
 
 def write_yaml_list(path, key, items, header):

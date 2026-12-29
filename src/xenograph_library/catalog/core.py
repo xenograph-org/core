@@ -417,7 +417,7 @@ def in_transit(log, shelves):
         if e.get("op") not in ("move", "split", "merge") or e.get("state") in ("done", "undone", None):
             continue
         src, dst = e.get("from"), e.get("to")
-        if src not in stacks_names or dst not in stacks_names:
+        if not isinstance(src, str) or not isinstance(dst, str) or src not in stacks_names or dst not in stacks_names:
             continue
         flipped = e.get("state") in ("flipped", "forwarded")      # (while undoing, the source counts again)
         for rid in e.get("ids") or []:
@@ -704,7 +704,7 @@ def check(catalog, stacks_paths=None, room_bytes=None):
         for rid in e.get("ids") or []:
             if rid not in known:
                 problem("unknown-in-log", where, f"no card for {rid!r}")
-        if e.get("op") == "merge-ids" and e.get("into") not in known:
+        if e.get("op") == "merge-ids" and e.get("ref") is None and e.get("into") not in known:
             problem("unknown-in-log", where, f"merged into {e.get('into')!r}, which has no card")
         named = [e.get(k) for k in ("shelf", "from", "to") if isinstance(e.get(k), str)]
         if e.get("op") != "merge-ids":

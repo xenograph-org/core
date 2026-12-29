@@ -32,7 +32,7 @@ logged; go on with `--resume`). `XENO_LIBRARY_DATE=YYYY-MM-DD` fixes the date wr
 | | stacks shelf | room shelf |
 |---|---|---|
 | copy | the change is committed on a branch `library/op-<n>` in a worktree of the stacks checkout | the receiving room is built from the proposed catalog |
-| check | `library validate` on the branch, with the catalog's other IDs (and `--known-ids` files) as known IDs | `library check-room` on the build; every moved page present |
+| check | `library validate` on the branch, with the catalog's other IDs (and `--known-ids` files) as known IDs: the change may add no error (errors already on the commit the branch starts from are reported, not blamed on it) | `library check-room` on the build; every moved page present |
 | publish | the branch is merged into the checkout's branch | the room's Pages deployment |
 | confirm | the checkout's branch holds the branch's commit | every moved page answers at the room's address |
 | forwarder | a line per record in the old repository's `MOVED.md`; raw file links cannot redirect | a forwarding page at each old room address (all moved records, not only hubs) |
@@ -120,7 +120,10 @@ repeated blindly. Each step is idempotent.
 | `done` | not undone in place: run the inverse operation (a move back, a merge for a split) as a new operation. Withdraw, merge-ids, add-shelf and edition are the exceptions: they are undone in place |
 
 Stacks undos revert on a branch `library/op-<n>-undo` (merged like any other change); nothing in the history is
-rewritten. The end state after an undo is the same, byte for byte, as never having started.
+rewritten. A stacks undo restores the cards, then the rooms, then the front desk and generated repositories (which
+are built from the rooms). The end state after an undo is the same, byte for byte, as never having started, except
+that `catalog.json` names the stacks commit it was built from, which is now the revert commit (and the log, which
+only grows).
 
 ## Commands
 
@@ -244,4 +247,6 @@ The front desk is built from the rooms' records: `library build site --from-room
 - Split and merge are built for rooms only. A stacks shelf can give records to another with `move` (a list of IDs,
   one source shelf at a time); a rule-based stacks split is not built.
 - The undo walk is logged step by step (`undoing`), so an undo that stops can be resumed too.
+- A stacks change must add no validation error rather than leave 0 errors: a shelf that already has errors (records
+  that cite another shelf's write-ups, say) must still be able to withdraw a record for a privacy request.
 - `generated` shelves, reservations, wants, `assemble`, `check-room` and `check-library` are new.

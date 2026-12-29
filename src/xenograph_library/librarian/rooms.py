@@ -192,6 +192,20 @@ class RoomOperation(engine.Operation):
     def moving(self):
         return self.e.get("moving") or {}
 
+    # The rooms that receive and lose records are the declared ones plus any the placement change reaches: a split
+    # can send records that follow events now in both new rooms to the shared room, and a merge can take them back.
+    def targets(self, moving=None):
+        moving = self.moving() if moving is None else moving
+        return sorted(set(self.declared_targets()) | set(moving.values()))
+
+    def left_from(self):
+        """{id: room it leaves}: the plan's old rooms, completed by the copied step's `left_from`."""
+        return dict(self.e.get("old_rooms") or {}, **(self.e.get("left_from") or {}))
+
+    def sources(self):
+        lf = self.left_from()
+        return sorted(set(self.declared_sources()) | {lf[k] for k in self.moving() if lf.get(k)})
+
     def step(self, state):
         lib = self.lib
         if state == "copied":
@@ -199,7 +213,8 @@ class RoomOperation(engine.Operation):
             moving = self.moved(cat)
             if not moving:
                 raise common.LibraryError("nothing would change room")
-            staged = {r: stage_room(self, r, cat, "copy") for r in self.targets()}
+            before = {k: c.get("room") for k, c in lib.cards().items() if c.get("status") == "live"}
+            staged = {r: stage_room(self, r, cat, "copy") for r in self.targets(moving)}
             from xenograph_library.librarian import checks
             for r, d in staged.items():
                 ids = [k for k, v in moving.items() if v == r]
@@ -207,7 +222,8 @@ class RoomOperation(engine.Operation):
                 if probs:
                     raise common.LibraryError(f"room {r} as built for this operation has problems:\n  "
                                               + "\n  ".join(probs[:20]))
-            return Done(moving=moving, build={r: _digest_text(common.tree_digest(d))[:12]
+            return Done(moving=moving, left_from={k: before.get(k) for k in moving},
+                        build={r: _digest_text(common.tree_digest(d))[:12]
                                               for r, d in staged.items()})
         if state == "published":
             cat = os.path.join(lib.op_dir(self.n), "catalog")
@@ -253,11 +269,13 @@ class RoomOperation(engine.Operation):
 
     def stage_sources(self, tag):
         moving = self.moving()
+        left = self.left_from()
         staged = {}
         for r in self.sources():
             if r in self.removed_sites():
                 continue
-            extra = {core.safe_id(k): v for k, v in moving.items()}
+            # forwarding pages only for the records that left this room
+            extra = {core.safe_id(k): v for k, v in moving.items() if left.get(k) == r}
             staged[r] = stage_room(self, r, self.lib.catalog, tag, extra)
         return staged
 
@@ -282,7 +300,7 @@ class RoomOperation(engine.Operation):
 
     def old_addresses_forward(self):
         lib = self.lib
-        old = self.e.get("old_rooms") or {}
+        old = self.left_from()
         cards = lib.cards()
         for rid, room in self.moving().items():
             src = old.get(rid)
@@ -421,10 +439,10 @@ class MoveRooms(RoomOperation):
                 "reason": reason, "pins_before": pins_before,
                 "old_rooms": {rid: cards[rid]["room"] for rid in ids}}
 
-    def targets(self):
+    def declared_targets(self):
         return [self.e["to"]]
 
-    def sources(self):
+    def declared_sources(self):
         f = self.e.get("from")
         return sorted(set(f)) if isinstance(f, list) else [f]
 
@@ -474,10 +492,10 @@ class SplitRoom(RoomOperation):
                 "old_rooms": {k: a.shelf for k, c in cards.items() if c.get("room") == a.shelf
                               and c.get("status") == "live"}}
 
-    def targets(self):
+    def declared_targets(self):
         return list(self.e["into"])
 
-    def sources(self):
+    def declared_sources(self):
         return [self.e["from"]]
 
     def new_shelves(self):
@@ -542,10 +560,10 @@ class MergeRooms(RoomOperation):
                 "old_rooms": {k: c["room"] for k, c in cards.items() if c.get("room") in a.shelves
                               and c.get("status") == "live" and c.get("room") != into}}
 
-    def targets(self):
+    def declared_targets(self):
         return list(self.e["into"])
 
-    def sources(self):
+    def declared_sources(self):
         return [x for x in self.e["from"] if x not in self.e["into"]]
 
     def new_shelves(self):
