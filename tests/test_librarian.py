@@ -126,16 +126,12 @@ class Lib:
         return common.Library(self.catalog, [f"ghosts-records={self.stacks}"], self.sites)
 
     def publish_staged(self, n):
-        """Copy every staged site of operation n whose folder is newer than the published one (a deployment)."""
-        work = os.path.join(self.tmp, "library-work", f"op-{n}")
-        for tag in sorted(os.listdir(work)) if os.path.isdir(work) else []:
-            d = os.path.join(work, tag)
-            if not os.path.isdir(d) or tag in ("catalog", "catalog-before") or tag.startswith("stacks"):
-                continue
-            for name in os.listdir(d):
-                src = os.path.join(d, name)
-                if os.path.isdir(src) and not name.startswith("_"):
-                    common.replace_tree(src, os.path.join(self.sites, name))
+        """Publish what operation n waits for (its waiting.json): a copy into the sites (a deployment)."""
+        w = common.load_json(os.path.join(self.tmp, "library-work", f"op-{n}", "waiting.json"), {})
+        for name, src in (w.get("publish") or {}).items():
+            common.replace_tree(src, os.path.join(self.sites, name))
+        for name in w.get("remove") or []:
+            shutil.rmtree(os.path.join(self.sites, name), ignore_errors=True)
 
     def digest(self):
         out = {}

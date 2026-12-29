@@ -123,9 +123,11 @@ def wait_for(lib, staged, removed=(), check=None):
     names = unpublished(lib, staged, removed)
     if names is None:
         ok, why = check() if check else (True, "")
-        return None if ok else Wait(*(publish_lines(lib, staged, sorted(staged)) + [f"(not yet: {why})"]))
+        return None if ok else Wait(*(publish_lines(lib, staged, sorted(staged)) + [f"(not yet: {why})"]),
+                                    publish=staged, remove=removed)
     if names:
-        return Wait(*publish_lines(lib, staged, names, removed))
+        return Wait(*publish_lines(lib, staged, names, removed),
+                    publish={n: staged[n] for n in names if n in staged}, remove=[n for n in names if n in removed])
     if check:
         ok, why = check()
         if not ok:

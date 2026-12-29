@@ -26,8 +26,26 @@ class Done:
 
 
 class Wait:
-    def __init__(self, *lines):
+    """Stop until something is published. `publish` {site: staged folder} and `remove` [site] say it for machines
+    too: the engine writes them to <work>/op-<n>/waiting.json."""
+
+    def __init__(self, *lines, publish=None, remove=None):
         self.lines = lines
+        self.publish = publish or {}
+        self.remove = list(remove or [])
+
+
+def note_wait(op, r):
+    import os
+    common.dump_json(os.path.join(op.lib.op_dir(op.n), "waiting.json"),
+                     {"publish": r.publish, "remove": r.remove, "lines": list(r.lines)})
+
+
+def clear_wait(op):
+    import os
+    p = os.path.join(op.lib.op_dir(op.n), "waiting.json")
+    if os.path.isfile(p):
+        os.remove(p)
 
 
 class Operation:
@@ -66,7 +84,7 @@ def say(*lines):
         print(ln, flush=True)
 
 
-def start(OpClass, lib, args, apply):
+def start(OpClass, lib, args, apply, until=None):
     """A new operation: refuse if one is open, plan it, then (with --apply) log `started` and run."""
     lib.refuse_if_open()
     op = OpClass(lib)
@@ -80,10 +98,10 @@ def start(OpClass, lib, args, apply):
     line = lib.append(first)
     op.n, op.e = line["n"], line
     say(f"operation {op.n} ({OpClass.op}) started")
-    return advance(op)
+    return advance(op, until)
 
 
-def resume(OpClass, lib, n, apply):
+def resume(OpClass, lib, n, apply, until=None):
     e = lib.operation(n)
     if e.get("op") != OpClass.op:
         raise common.LibraryError(f"operation {n} is a {e.get('op')}, not a {OpClass.op}")
@@ -103,7 +121,7 @@ def resume(OpClass, lib, n, apply):
         nxt = next_state(OpClass, e["state"])
         say(f"dry run: operation {n} is {e['state']}; next: {nxt}: {op.describe(nxt) if nxt else 'nothing'}")
         return 0
-    return advance(op)
+    return advance(op, until)
 
 
 def next_state(OpClass, state):
@@ -112,7 +130,7 @@ def next_state(OpClass, state):
     return order[i + 1] if 0 <= i < len(order) - 1 else None
 
 
-def advance(op):
+def advance(op, until=None):
     while True:
         e = op.refresh()
         nxt = next_state(type(op), e["state"])
@@ -121,14 +139,19 @@ def advance(op):
             return 0
         r = op.step(nxt)
         if isinstance(r, Wait):
+            note_wait(op, r)
             say(f"operation {op.n} ({op.op}) waits before '{nxt}'. Publish:", *("  " + ln for ln in r.lines),
                 f"then run: library {op.op} --resume {op.n} --apply (add the same --catalog, --stacks, --sites)")
             return WAITING
+        clear_wait(op)
         op.lib.append({"ref": op.n, "state": nxt, **r.fields})
         say(f"operation {op.n}: {nxt}")
         after = getattr(op, "after_" + nxt, None)
         if after:
             after()
+        if until and nxt == until:
+            say(f"operation {op.n} stopped after '{nxt}' (--until); go on with --resume {op.n}")
+            return 0
 
 
 def undo(OpClass, lib, n, apply):
@@ -160,9 +183,11 @@ def undo(OpClass, lib, n, apply):
     for name, fn in todo:
         r = fn()
         if isinstance(r, Wait):
+            note_wait(op, r)
             say(f"undo of operation {n} waits before '{name}'. Publish:", *("  " + ln for ln in r.lines),
                 f"then run: library {OpClass.op} --undo {n} --apply (with the same --catalog, --stacks, --sites)")
             return WAITING
+        clear_wait(op)
         lib.append({"ref": n, "state": "undoing", "reached": reached, "step": name, **r.fields})
         e = lib.operation(n)
         say(f"undo of operation {n}: {name}")

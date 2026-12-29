@@ -41,6 +41,8 @@ def _common(ap, sites=True, ops=True):
         g.add_argument("--dry-run", action="store_true", help="print the plan and the log lines (the default)")
         ap.add_argument("--resume", type=int, metavar="N", help="continue operation N")
         ap.add_argument("--undo", type=int, metavar="N", help="undo operation N")
+        ap.add_argument("--until", choices=("copied", "published", "flipped", "forwarded"),
+                        help="stop after this step (it is logged; go on later with --resume)")
 
 
 def _lib(a):
@@ -67,11 +69,12 @@ def _csv(v):
 
 
 def _run_op(OpClass, lib, a, args=None):
+    until = getattr(a, "until", None)
     if a.resume is not None:
-        return engine.resume(OpClass, lib, a.resume, a.apply)
+        return engine.resume(OpClass, lib, a.resume, a.apply, until)
     if a.undo is not None:
         return engine.undo(OpClass, lib, a.undo, a.apply)
-    return engine.start(OpClass, lib, args or a, a.apply)
+    return engine.start(OpClass, lib, args or a, a.apply, until)
 
 
 def cmd_add_shelf(argv):
