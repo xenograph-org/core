@@ -1,0 +1,102 @@
+# How the collections are arranged for readers: which section each one sits in, its country, a plain name and
+# one line about it for its card.
+# The record keeps the publisher's own title; it is shown under the plain name on the collection's page.
+# A collection that is not listed here still appears: government_release, archive and compilation records go to the
+# default government section under "Other government files", every other kind to the magazines section.
+groups:                       # in page order
+  - id: government
+    heading: Government files
+    label: Government files
+    intro: Files that a government, its armed forces or a national archive released or holds, by country.
+    first: [United States]    # these countries first, the rest by name, `last` at the end
+    last: [Several countries, Other government files]
+  - id: magazines
+    heading: Magazines
+    label: Magazine
+    unit: issue             # what one file is called (default: file, counted by release)
+    intro: >-
+      Privately published magazines about UFOs. They are not official files: an article is the account or opinion of
+      its writer. The issues are cited, summarized and linked, not copied.
+defaults: {government_release: government, archive: government, compilation: government, database: magazines, other: magazines}
+collections:
+  col-project-blue-book:
+    country: United States
+    name: Project Blue Book
+    about: "The Air Force's own case files on UFO sightings, from Projects Sign, Grudge and Blue Book."
+  col-fbi-vault-ufo:
+    country: United States
+    name: FBI files
+    about: "The FBI's online UFO files, including the Guy Hottel memo and the Roswell teletype."
+  col-cia-reading-room-ufo:
+    country: United States
+    name: CIA files
+    about: "The CIA's online collection of UFO papers, most of them released after a 1978 lawsuit."
+  col-nsa-ufo-files:
+    country: United States
+    name: NSA files
+    about: "UFO documents the National Security Agency has declassified and put online."
+  col-uap-annual-reports:
+    country: United States
+    name: Annual UAP reports to Congress
+    about: "The reports on unidentified aerial phenomena that Congress has required since 2021."
+  col-nara-rg615:
+    country: United States
+    name: National Archives UAP collection
+    about: "The records agencies must hand to the National Archives under a law signed in December 2023."
+  col-pursue:
+    country: United States
+    name: "PURSUE releases (war.gov/UFO)"
+    about: "The Department of War's files, videos and images from several agencies, released in batches since May 2026."
+  col-argentina-ciae-cefae-cases:
+    country: Argentina
+    name: Argentine Air Force case reports
+    about: "Yearly reports, from 2015 on, that work through sightings sent in by the public."
+  col-australia-naa-ufo-files:
+    country: Australia
+    name: Australian government UFO files
+    about: "Air force, defence and civil aviation files on unusual aerial sightings, held by the National Archives of Australia."
+  col-brazil-arquivo-nacional-ovni:
+    country: Brazil
+    name: Brazilian Air Force UFO files
+    about: "Air force papers handed to Brazil's national archive from 2008 on."
+  col-canada-government-ufo-files:
+    country: Canada
+    name: Canadian government UFO files
+    about: "Papers of the defence department, the police, the transport department and the research council."
+  col-chile-sefaa-cases:
+    country: Chile
+    name: Chilean civil aviation case files
+    about: "Resolved cases from the aviation authority's office for anomalous aerial phenomena."
+  col-denmark-air-force-ufo-files:
+    country: Denmark
+    name: Royal Danish Air Force UFO files
+    about: "Sighting reports the air force kept after looking into each one, released in 2009."
+  col-geipan-case-archive:
+    country: France
+    name: GEIPAN case archive
+    about: "Police reports, investigations, sketches and photos from the French space agency's UFO office."
+  col-italy-aeronautica-militare-ovni:
+    country: Italy
+    name: Italian Air Force sighting files
+    about: "Sightings collected and published by the Italian Air Force."
+  col-new-zealand-nzdf-ufo-files:
+    country: New Zealand
+    name: New Zealand Defence Force UFO files
+    about: "Defence files declassified in 2010, with most private people's details removed."
+  col-spain-air-force-ufo-files:
+    country: Spain
+    name: Spanish Air Force UFO files
+    about: "Air force case files declassified in the 1990s."
+  col-tna-mod-ufo-files:
+    country: United Kingdom
+    name: Ministry of Defence UFO files
+    about: "The ministry's UFO files, opened by The National Archives between 2008 and 2013 and since."
+  col-small-countries-official-ufo-papers:
+    country: Several countries
+    name: Countries with only a few papers
+    about: "Official papers from countries that have published only a handful, such as Belgium, Japan, Mexico and Sweden."
+  col-flying-saucer-review:
+    group: magazines
+    country: United Kingdom
+    name: Flying Saucer Review
+    about: "A private British magazine about UFOs, published from 1955. Its articles are their writers' own accounts and opinions."

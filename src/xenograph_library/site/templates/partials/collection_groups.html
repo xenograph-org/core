@@ -1,0 +1,2 @@
+{# Collections by section. groups: [{id, heading, intro, n, parts: [{anchor, heading, cards (HTML)}]}]; level: the section heading's level #}
+{% for g in groups %}<section class="block" id="{{ g.id }}" aria-labelledby="{{ g.id }}-h"><h2 id="{{ g.id }}-h">{{ g.heading }} ({{ g.n }})</h2><p class="intro">{{ g.intro }}</p>{% for p in g.parts %}{% if p.heading %}<h3 class="src-h" id="{{ p.anchor }}">{{ p.heading }}</h3>{% endif %}<ul class="event-list cols-2">{{ p.cards|safe }}</ul>{% endfor %}</section>{% endfor %}

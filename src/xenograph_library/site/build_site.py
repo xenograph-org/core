@@ -71,6 +71,9 @@ def site_file(name):
 # site/site_config.yaml; templates read it as `site`.
 with open(site_file("site_config.yaml"), encoding="utf-8") as _f:
     CFG = yaml.safe_load(_f)
+# How the collections are arranged for readers (sections, countries, plain names).
+with open(site_file("collections.yaml"), encoding="utf-8") as _f:
+    COLS = yaml.safe_load(_f)
 DEFAULT_BASE_URL = os.environ.get("XENOGRAPH_BASE_URL") or CFG["urls"]["base"]
 DEFAULT_REPO_URL = CFG["urls"]["repository"]
 HF_URL = CFG["urls"]["dataset"]
@@ -726,6 +729,8 @@ class Site(BR.BrowsePages):
 
     def title_of(self, rid):
         t, r = self.by_id[rid]
+        if t == "collection":
+            return self.col_place(r)["name"]
         if t in ("document", "analysis", "event", "collection", "claim", "topic", "picture"):
             return r.get("title") or rid
         if t == "person":
@@ -1691,7 +1696,7 @@ class Site(BR.BrowsePages):
         stats = [("full cases", f"{n['event']:,}"), ("witness reports", f"{n_reports:,}"),
                  ("documents, each graded", f"{n_docs:,}"), ("attributed explanations", f"{n['analysis']:,}")]
         page_ctx = dict(hero_p=hero_p, sugg=sugg, stats=stats, bb_href=bb_href, bb_n=f"{bb_n:,}",
-                        releases_text=plural(len(self.collections), "file release"), popular=popular,
+                        releases_text=plural(sum(self.col_place(c)["group"]["id"] == "government" for c in self.collections), "file release"), popular=popular,
                         decades=decades, cats=cats, kinds_block=self.kinds_block("kinds"), recent=rows, topics=topics)
         org = {"@type": "Organization", "@id": self.base + "/#org", "name": SITE_NAME, "url": self.base + "/",
                "logo": self.base + "/favicon.svg", "sameAs": [self.repo, HF_URL]}
@@ -1911,8 +1916,7 @@ class Site(BR.BrowsePages):
                 "Statements are attributed to their speakers; a release is a record of what was released, not a finding.")
         procs = [self.event_card(e) for e in self.proceedings if not self.is_stub(e)]
         pstubs = [e for e in self.proceedings if self.is_stub(e)]
-        page_ctx = dict(lead=lead, n_collections=len(self.collections), n_proceedings=len(self.proceedings), procs=procs,
-                        collections=[Html(self.collection_card(c)) for c in self.collections],
+        page_ctx = dict(lead=lead, groups=self.collection_groups("government"), n_proceedings=len(self.proceedings), procs=procs,
                         pstubs=self.compact_list(pstubs) if pstubs else "", n_pstubs=len(pstubs))
         self.page("/government/", "Government files", lead, "", crumbs=[("Home", "/"), ("Government files", None)],
                   template="pages/government.html", page_ctx=page_ctx,
@@ -2649,18 +2653,56 @@ class Site(BR.BrowsePages):
                    "expected_note": ne.get("note") or ""}
         return self.render("partials/collection_release_details.html", blocks=blocks, nxt=nxt)
 
-    def collection_card(self, col, note=""):
+    @staticmethod
+    def col_place(col):
+        """Where a collection sits for readers: {group (a COLS group), country, name, about} (site/collections.yaml)."""
+        c = (COLS.get("collections") or {}).get(col["id"]) or {}
+        gid = c.get("group") or COLS["defaults"].get(col.get("kind"), COLS["groups"][-1]["id"])
+        g = next(x for x in COLS["groups"] if x["id"] == gid)
+        return {"group": g, "country": c.get("country") or "", "name": c.get("name") or col.get("title") or col["id"],
+                "about": c.get("about") or first_sentence(col.get("summary") or "", 220)}
+
+    def collection_groups(self, only=None):
+        """The collections as sections for partials/collection_groups.html: one per group, government files by country.
+        A country with one collection shows as the line above its card; several get a heading of their own."""
+        out = []
+        for g in COLS["groups"]:
+            if only and g["id"] != only:
+                continue
+            cols = [(self.col_place(c), c) for c in self.collections if self.col_place(c)["group"] is g]
+            if not cols:
+                continue
+            first, last = g.get("first") or [], g.get("last") or []
+            by = defaultdict(list)
+            for pl, c in cols:
+                by[pl["country"] or (last[-1] if last else "")].append((pl["name"], c))
+            rank = lambda k: (first.index(k), "") if k in first else (900 + last.index(k), "") if k in last else (500, k)
+            parts, single = [], []
+            for k in sorted(by, key=rank):
+                if k in first:
+                    # the order of site/collections.yaml
+                    order = list(COLS["collections"])
+                    mine = sorted(by[k], key=lambda x: order.index(x[1]["id"]))
+                    parts.append({"anchor": f"{g['id']}-{safe_id(k.lower())}", "heading": k,
+                                  "cards": "".join(self.collection_card(c, place=False) for _n, c in mine)})
+                else:
+                    single += [self.collection_card(c) for _n, c in sorted(by[k], key=lambda x: x[0])]
+            if single:
+                parts.append({"anchor": f"{g['id']}-others", "heading": "Other countries" if parts else "", "cards": "".join(single)})
+            out.append({"id": g["id"], "heading": g["heading"], "intro": g["intro"].strip(), "n": len(cols), "parts": parts})
+        return out
+
+    def collection_card(self, col, note="", place=True):
         s = self.collection_stats(col)
-        p = col.get("period") or {}
-        meta = [{"when": False, "text": COLLECTION_KIND.get(col.get("kind"), humanize(col.get("kind") or ""))},
-                {"when": False, "text": self.publisher_name(col)}]
-        if p.get("start"):
-            meta.insert(0, {"when": True, "text": fmt_range(p.get("start"), p.get("end"))})
+        pl = self.col_place(col)
+        meta = [{"when": False, "text": pl["country"]}] if place and pl["country"] else []
         # reader terms: how big the body of files is, which years, and what the archive holds from it
         chips = []
         if col["id"] == BLUEBOOK_COL:
             tot = self.bb_official()[0]["total"]
             chips.append({"cls": "chip", "text": f'{tot["reported"]:,} cases (Air Force count)'})
+        elif s["files"] is not None and pl["group"].get("unit"):
+            chips.append({"cls": "chip", "text": plural(s["files"], pl["group"]["unit"])})
         elif s["files"] is not None:
             chips.append({"cls": "chip", "text": plural(s["files"], "file")
                           + (f' in {plural(s["releases"], "release")}' if s["releases"] > 1 else "")})
@@ -2673,28 +2715,27 @@ class Site(BR.BrowsePages):
             chips.append({"cls": "chip", "text": f'{plural(nrep, "witness report")} in the archive'})
         if s["events"]:
             chips.append({"cls": "chip", "text": f'{plural(s["events"], "case")} drawn from it'})
-        if s["documents"]:
-            chips.append({"cls": "chip chip-quiet", "text": f'{plural(s["documents"], "document")} recorded'})
-        return self.macro("collection", "card", self.rec_url(col["id"]), col.get("title") or col["id"],
-                          first_sentence(col.get("summary") or "", 300), meta, chips, note)
+        return self.macro("collection", "card", self.rec_url(col["id"]), pl["name"], pl["about"], meta, chips, note)
 
     def build_collections_index(self):
-        cards = "".join(self.collection_card(c) for c in self.collections)
-        lead = ("Bodies of records released or held together: government file releases, archives, databases and "
-                "compilations. Each collection page lists its releases, the events its files cover, the analyses "
-                "and critiques written about it, and where its sources disagree.")
+        lead = ("Where the archive's records come from: government files, by country, and UFO magazines. Each collection "
+                "has a page with its documents, the cases drawn from them, and where the sources disagree.")
         ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Collections", "description": lead,
               "url": f"{self.base}/collections/"}
         self.page("/collections/", "Collections", lead, "", yaml_paths=[c["_path"] for c in self.collections],
-                  ld=ld, crumbs=[("Home", "/"), ("Government files", "/government/"), ("Collections", None)], sidebar=self.ai_box(),
-                  template="pages/collections.html", page_ctx={"lead": lead, "cards": cards})
+                  ld=ld, crumbs=[("Home", "/"), ("Collections", None)], sidebar=self.ai_box(),
+                  template="pages/collections.html", page_ctx={"lead": lead, "groups": self.collection_groups()})
 
     def build_collection(self, col):
         slug = self.col_slug(col["id"])
         mem = col.get("members") or {}
         s = self.collection_stats(col)
         p = col.get("period") or {}
-        title = col.get("title") or col["id"]
+        place = self.col_place(col)
+        title, official = place["name"], col.get("title") or ""
+        gov = place["group"]["id"] == "government"
+        unit = place["group"].get("unit") or ""        # a magazine's files are issues, grouped by the archive
+        up = [("Home", "/"), ("Collections", "/collections/"), (place["group"]["heading"], f"/collections/#{place['group']['id']}")]
         narr = self.narrative_path(col)
         summary_html = ""
         if narr:
@@ -2709,16 +2750,17 @@ class Site(BR.BrowsePages):
             n_cases = sum(self.bb_year_stats(y)["cases"] for y in yrs)
             bb_cov = {"n": f"{n_cases:,}", "text": self.bb_coverage_text()}
         cov = col.get("coverage") or {}
-        col_facts = [("Kind", COLLECTION_KIND.get(col.get("kind"), humanize(col.get("kind") or ""))),
-                     ("Released by", self.publisher_name(col)),
+        col_facts = [("Kind", COLLECTION_KIND.get(col.get("kind"), humanize(col.get("kind") or "")) if gov else place["group"]["label"]),
+                     ("Released by" if gov else "Published by", self.publisher_name(col)),
                      ("Dates", fmt_range(p.get("start"), p.get("end")) if p.get("start") else ""),
                      ("Incidents", fmt_range(cov.get("incidents_from"), cov.get("incidents_to"))
                       if cov.get("incidents_from") or cov.get("incidents_to") else ""),
                      ("Agencies", ", ".join(cov.get("agencies") or [])),
                      ("Places", ", ".join(cov.get("places") or [])),
                      ("In the archive", SEP.join(x for x in (
-                         plural(s["files"], "file") + " (publisher's count)" if s["files"] is not None else "",
-                         plural(s["releases"], "release") if s["releases"] else "", plural(s["documents"], "document"),
+                         "" if s["files"] is None else plural(s["files"], unit) if unit
+                         else plural(s["files"], "file") + " (publisher's count)",
+                         plural(s["releases"], "release") if s["releases"] and not unit else "", plural(s["documents"], "document"),
                          plural(s["events"], "case")) if x))]
         if col.get("source") in self.by_id:
             col_facts.append(("Source datasheet", self.rec_link(col["source"])))
@@ -2731,8 +2773,13 @@ class Site(BR.BrowsePages):
             rows = [{"anchor": safe_id(str(r.get("id"))), "id": self._t(r.get("id")), "title": r.get("title") or "",
                      "url": r.get("url") or "", "date": self.date_text(r.get("date")), "count": self._t(r.get("count")),
                      "nrefs": len(r.get("refs") or []), "note": r.get("note") or ""} for r in rels]
-            files = f' The publisher\'s counts add up to {s["files"]} files.' if s["files"] is not None else ""
-            sections.append(("releases", "Releases", M("releases_body", len(rels), files, rows, self.release_details_html(col))))
+            if unit:
+                intro = (f'{plural(s["files"], unit)} read. ' if s["files"] is not None else "") + \
+                    f"This archive put them into {plural(len(rels), 'group')} by period or editor."
+            else:
+                intro = f"{plural(len(rels), 'release')}, as the publisher labels them." + (
+                    f' The publisher\'s counts add up to {s["files"]} files.' if s["files"] is not None else "")
+            sections.append(("releases", f"{unit.capitalize()}s" if unit else "Releases", M("releases_body", intro, unit, rows, self.release_details_html(col))))
         # events covered
         evs = [e for e in mem.get("events") or [] if e in self.by_id]
         enc = [e for e in evs if not self.is_proceeding(self.by_id[e][1])]
@@ -2780,7 +2827,7 @@ class Site(BR.BrowsePages):
         rest = [d for d in docs if d not in placed]
         if rest:
             lis = self.capped_lis([self.doc_li(d, self.doc_status(d)) for d in sorted(rest, key=self.doc_sort_key)])
-            groups.append({"head": "Not assigned to a release" if rels else "Documents", "title": "",
+            groups.append({"head": ("Not assigned to a group" if unit else "Not assigned to a release") if rels else "Documents", "title": "",
                            "n": f"{len(rest):,}", "lis": lis})
         all_docs = sorted(set(docs) | placed)
         counts = [{"badge": avail_badge(st), "n": n} for st, n in sorted(
@@ -2824,13 +2871,15 @@ class Site(BR.BrowsePages):
                   {"@type": "DataDownload", "encodingFormat": "application/yaml", "contentUrl": self.gh_raw(col["_path"])}]}
         if p.get("start"):
             ld["temporalCoverage"] = f"{p.get('start')}/{p.get('end') or '..'}"
-        crumbs = [("Home", "/"), ("Government files", "/government/"), ("Collections", "/collections/"), (title, None)]
+        crumbs = up + [(title, None)]
         self.page(f"/collections/{slug}/", title, desc, "", yaml_paths=[col["_path"]], ld=ld, crumbs=crumbs,
                   sidebar=sidebar, search=self.search_info(col["id"]),
                   cite={"rid": col["id"], "json_path": f"/data/collections/{slug}.json"},
                   extra_alt=[("application/json", f"/data/collections/{slug}.json", "Collection as JSON")],
                   template="pages/collection.html",
-                  page_ctx={"col_title": title, "facts": self.facts_dl([(lbl, v) for lbl, v in col_facts]),
+                  page_ctx={"col_title": title, "official": official if official != title else "", "col_kind": place["group"]["label"],
+                            "col_country": place["country"],
+                            "pub_label": "Go to the publisher's release page" if gov else "Go to the scanned issues", "facts": self.facts_dl([(lbl, v) for lbl, v in col_facts]),
                             "summary_html": summary_html, "summary_text": col.get("summary") or "", "bb_cov": bb_cov,
                             "narr": bool(narr), "slug": slug, "pub_url": col.get("url") or "",
                             "claims_topics": self.claims_topics_html(col["id"]), "sections": sections})
@@ -2842,8 +2891,7 @@ class Site(BR.BrowsePages):
             self.page(f"/collections/{slug}/narrative/", f"{title}: narrative",
                       f"The story of {title} as the sources report it, every statement tied to a record.",
                       "", yaml_paths=[col["_path"]],
-                      crumbs=[("Home", "/"), ("Government files", "/government/"), ("Collections", "/collections/"), (title, f"/collections/{slug}/"),
-                              ("Full account", None)], cite={"rid": col["id"]},
+                      crumbs=up + [(title, f"/collections/{slug}/"), ("Full account", None)], cite={"rid": col["id"]},
                       sidebar=self.ai_box(col["id"]), search=self.search_info(col["id"], "narrative"),
                       extra_alt=[("text/markdown", self.gh_raw(narr), "Narrative (Markdown)")],
                       og_type="article", ld=self.article_ld(f"{title}: narrative", f"/collections/{slug}/narrative/",

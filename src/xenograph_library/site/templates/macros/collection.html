@@ -5,8 +5,8 @@
 {# A collection in a list. meta: [{when, text}] (when = a date shown in .when); chips: [{cls, text}]. #}
 {% macro card(href, title, summary, meta, chips, note="") -%}
 <li class="card event-card col-card">
-<p class="event-meta">{% for m in meta %}{% if not loop.first %}{{ DOT }}{% endif %}{% if m.when %}<span class="when">{{ m.text }}</span>{% else %}{{ m.text }}{% endif %}{% endfor %}</p>
-<h3><a href="{{ href }}">{{ title }}</a></h3>
+{% if meta %}<p class="event-meta">{% for m in meta %}{% if not loop.first %}{{ DOT }}{% endif %}{% if m.when %}<span class="when">{{ m.text }}</span>{% else %}{{ m.text }}{% endif %}{% endfor %}</p>
+{% endif %}<h3><a href="{{ href }}">{{ title }}</a></h3>
 {% if note %}<p class="lead-note"><strong>{{ note }}</strong></p>
 {% endif %}<p>{{ summary }}</p>
 <p class="chips">{% for c in chips %}<span class="{{ c.cls }}">{{ c.text }}</span>{% endfor %}</p>
@@ -32,8 +32,8 @@
 {# --- section bodies of a collection page --- #}
 
 {# rows: [{anchor, id, title, url, date, count, nrefs, note}]; details: the release-by-release block (HTML) #}
-{% macro releases_body(n, files_note, rows, details) -%}
-<p class="intro">{{ n }} release{{ "s" if n != 1 else "" }}, as the publisher labels them.{{ files_note }}</p><div class="table-wrap"><table class="releases"><thead><tr><th scope="col">Release</th><th scope="col">Date</th><th scope="col">Files</th><th scope="col">Records here</th><th scope="col">Note</th></tr></thead><tbody>{% for r in rows %}<tr><th scope="row" id="release-{{ r.anchor }}">{{ r.id }}{% if r.title %} <span class="small muted">{{ r.title }}</span>{% endif %}{% if r.url %} <a class="small" href="{{ r.url }}" rel="nofollow noopener">source page</a>{% endif %}</th><td class="when">{{ r.date }}</td><td>{{ r.count }}</td><td>{{ r.nrefs }}</td><td>{{ r.note }}</td></tr>{% endfor %}</tbody></table></div>{{ details|safe }}
+{% macro releases_body(intro, unit, rows, details) -%}
+<p class="intro">{{ intro }}</p><div class="table-wrap"><table class="releases"><thead><tr><th scope="col">{{ "Group" if unit else "Release" }}</th><th scope="col">Date</th><th scope="col">{{ "Issues" if unit else "Files" }}</th><th scope="col">Records here</th><th scope="col">Note</th></tr></thead><tbody>{% for r in rows %}<tr><th scope="row" id="release-{{ r.anchor }}">{{ r.id }}{% if r.title %} <span class="small muted">{{ r.title }}</span>{% endif %}{% if r.url %} <a class="small" href="{{ r.url }}" rel="nofollow noopener">source page</a>{% endif %}</th><td class="when">{{ r.date }}</td><td>{{ r.count }}</td><td>{{ r.nrefs }}</td><td>{{ r.note }}</td></tr>{% endfor %}</tbody></table></div>{{ details|safe }}
 {%- endmacro %}
 
 {# cards: the case cards (li items) or compact: a finished compact list; both HTML #}
