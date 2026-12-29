@@ -61,13 +61,39 @@ def where_parts(catalog):
         return json.load(fh)
 
 
-def front_desk(front_build, out, shelves):
-    """The front desk's published folder: the build without the folders generated repositories serve."""
+def ended_page(cards, c, canonical):
+    """The page at the permanent address of a card that ended (withdrawn, merged, moved out), or None."""
+    rid = c["id"]
+    if c["status"] == "withdrawn":
+        return NOTICE.format(title="This record was withdrawn", canonical=canonical, rid=html.escape(rid),
+                             text=html.escape(c.get("title") or "A record that is no longer in the archive")
+                             + ". It was taken out of the archive and its page is no longer shown.")
+    if c["status"] == "merged" and c.get("merged_into") in cards:
+        kept = cards[c["merged_into"]]
+        return forward_page(common.page_path(kept), canonical, f"{rid} was merged into {kept['id']}")
+    if c["status"] == "moved" and c.get("moved_to"):
+        return forward_page(c["moved_to"], canonical, c.get("title"))
+    return None
+
+
+def front_desk(front_build, out, shelves, catalog=None, base_url=common.BASE_URL):
+    """The front desk's published folder: the build without the folders generated repositories serve, and the pages
+    of ended events and hubs (their permanent addresses are not under /records/)."""
     gen = generated_shelves(shelves)
     if os.path.isdir(out):
         shutil.rmtree(out)
     shutil.copytree(front_build, out, ignore=lambda d, names: [n for n in names if os.path.samefile(d, front_build)
                                                                 and n in gen])
+    if catalog:
+        read, _p = core.read_cards(catalog)
+        cards = {c["id"]: c for c, _f, _n in read}
+        for _rid, c in sorted(cards.items()):
+            path = common.page_path(c)
+            if c["status"] == "live" or path.startswith("/records/"):
+                continue
+            page = ended_page(cards, c, base_url + path)
+            if page:
+                _write(os.path.join(out, *path.strip("/").split("/"), "index.html"), page)
     return out
 
 
@@ -133,18 +159,11 @@ def build_records(catalog, front_build, out, base_url=common.BASE_URL):
         canonical = base_url + path
         if c["status"] == "live" and c.get("room") in base:
             _write(dst, forward_page(base[c["room"]].rstrip("/") + path, canonical, c.get("title")))
-        elif c["status"] == "withdrawn":
-            _write(dst, NOTICE.format(title="This record was withdrawn", canonical=canonical, rid=html.escape(rid),
-                                      text=html.escape(c.get("title") or "A record that is no longer in the archive")
-                                      + ". It was taken out of the archive and its page is no longer shown."))
-        elif c["status"] == "merged" and c.get("merged_into") in cards:
-            kept = cards[c["merged_into"]]
-            _write(dst, forward_page(common.page_path(kept), canonical,
-                                     f"{rid} was merged into {kept['id']}"))
-        elif c["status"] == "moved" and c.get("moved_to"):
-            _write(dst, forward_page(c["moved_to"], canonical, c.get("title")))
         else:
-            continue
+            page = ended_page(cards, c, canonical)
+            if not page:
+                continue
+            _write(dst, page)
         n += 1
     idx = os.path.join(front_build, "records", "index.html")
     if os.path.isfile(idx):
@@ -161,7 +180,8 @@ def assemble(lib, catalog, rooms, out_root, front_build=None):
     shelves = lib.shelves(catalog)
     fb = front_build or os.path.join(out_root, "_front-build")
     lib.build_front(catalog, [rooms[k] for k in sorted(rooms)], fb)
-    out = {common.FRONT: front_desk(fb, os.path.join(out_root, common.FRONT), shelves)}
+    out = {common.FRONT: front_desk(fb, os.path.join(out_root, common.FRONT), shelves, catalog,
+                                       lib.base_url)}
     for name, s in sorted(generated_shelves(shelves).items()):
         d = os.path.join(out_root, name)
         if name == "api":

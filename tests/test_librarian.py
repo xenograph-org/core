@@ -184,6 +184,34 @@ class Library_(Environment):
             for room in ("ghosts-1950s", "ghosts-shared"):
                 self.assertEqual(checks.check_room(L.lib(), os.path.join(L.sites, room), room, L.catalog), [])
 
+    def test_rooms_only_and_forwarders_of_ids_ended_before_the_library(self):
+        """One room alone (the shared one has no dated records, so no front desk can be made of it), and the pages
+        of IDs that ended before the library existed: log lines of finished merges and withdrawals."""
+        with tempfile.TemporaryDirectory() as tmp:
+            L = Lib(tmp)
+            one = os.path.join(tmp, "one")
+            self.assertEqual(library("assemble", *L.args(sites=False), "--rooms", "ghosts-shared", "--rooms-only",
+                                     "--out", one), 0)
+            self.assertEqual(os.listdir(one), ["ghosts-shared"])
+            cards = L.lib().cards()
+            evt = next(i for i, c in sorted(cards.items()) if c["type"] == "event")
+            rpt = next(i for i, c in sorted(cards.items()) if c["type"] == "report")
+            lines = [{"n": 1, "op": "merge-ids", "ids": ["evt-test-old-name"], "into": evt, "state": "done",
+                      "date": "2026-12-29", "cards": {"evt-test-old-name": {"type": "event", "title": "Old"}}},
+                     {"n": 2, "op": "merge-ids", "ids": ["rpt-test-old-name"], "into": rpt, "state": "done",
+                      "date": "2026-12-29", "cards": {"rpt-test-old-name": {"type": "report", "title": "Old"}}},
+                     {"n": 3, "op": "withdraw", "ids": ["evt-test-gone"], "state": "done", "date": "2026-12-29",
+                      "cards": {"evt-test-gone": {"type": "event", "title": "Gone"}}}]
+            with open(os.path.join(L.catalog, "log.jsonl"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write("".join(json.dumps(x) + "\n" for x in lines))
+            self.assertEqual(library("catalog", "build", "--shelves", os.path.join(L.catalog, "shelves.yaml"),
+                                     "--stacks", f"ghosts-records={L.stacks}", "--out", L.catalog), 0)
+            self.assertEqual(library("assemble", *L.args(sites=False), "--out", L.sites), 0)
+            rep = checks.check_library(L.lib(), L.catalog, L.sites)
+            self.assertEqual(rep["addresses"].get("ended_ok"), 3, rep["address_failures"])
+            with open(os.path.join(L.sites, "front", "events", "test-old-name", "index.html"), encoding="utf-8") as fh:
+                self.assertIn("url=/events/" + evt[4:] + "/", fh.read())
+
     def test_move_by_the_safe_order_then_undo_a_second_one(self):
         with tempfile.TemporaryDirectory() as tmp:
             L = Lib(tmp)

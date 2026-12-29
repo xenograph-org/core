@@ -1,6 +1,6 @@
 # Librarian commands (stage 2)
 
-Status: **built** (toolkit 0.2.1). This document gives each command's arguments, the safe order, how an operation is
+Status: **built** (toolkit 0.2.2). This document gives each command's arguments, the safe order, how an operation is
 undone and how a half-finished one is picked up again. Where the built commands differ from the first specification,
 the section says so under "Differences from the first specification" at the end.
 
@@ -225,8 +225,9 @@ names cards.
 
 ### assemble, check-room, check-library
 
-- `library assemble --out DIR [--rooms A,B]` builds the rooms, the front desk and the generated repositories from the
+- `library assemble --out DIR [--rooms A,B] [--rooms-only]` builds the rooms, the front desk and the generated repositories from the
   catalog into a folder of sites (what each repository publishes). Not an operation: no log line.
+  `--rooms-only` stops after the rooms (what a reading room's own workflow needs).
 - `library check-room --room NAME --site DIR` checks one room's build: the site's one-page checks, the pages the
   catalog gives the room (all present, no strays) and every link from it across the library.
 - `library check-library --sites DIR` checks every link in every site (rooms, front desk, generated repositories) and

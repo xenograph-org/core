@@ -297,6 +297,7 @@ def cmd_assemble(argv):
     _common(ap, sites=False, ops=False)
     ap.add_argument("--out", required=True, help="the folder of sites to write (front/, one folder per room ...)")
     ap.add_argument("--rooms", help="the rooms to build (default: every room that is not retired)")
+    ap.add_argument("--rooms-only", action="store_true", help="no front desk and no generated repositories")
     ap.add_argument("--search", action="store_true")
     ap.add_argument("--base-url", default=common.BASE_URL)
     a = ap.parse_args(argv)
@@ -313,6 +314,9 @@ def cmd_assemble(argv):
         lib.build_room(r, lib.catalog, out, forwards=R.forwards_for(lib, r, lib.catalog))
         built[r] = out
         print(f"built room {r}", flush=True)
+    if a.rooms_only:
+        print("assembled: " + ", ".join(sorted(built)))
+        return 0
     work = os.path.join(a.out, ".assemble")
     got = generated.assemble(lib, lib.catalog, built, work)
     for name, d in got.items():
