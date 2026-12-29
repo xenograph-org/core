@@ -103,6 +103,7 @@ OGI = _load_module("xenograph_og_image", os.path.join(HERE, "make_og_image.py"))
 PL = _load_module("xenograph_places", os.path.join(HERE, "places.py"))
 # Browse pages: years, countries and the Project Blue Book hub (mixed into Site; see site/browse.py).
 BR = _load_module("xenograph_browse", os.path.join(HERE, "browse.py"))
+CP = _load_module("xenograph_collection_pages", os.path.join(HERE, "collection_pages.py"))
 # Narrative pages: opening notes to the end, Summary first, bracketed record citations as footnotes.
 NR = _load_module("xenograph_narrative", os.path.join(HERE, "narrative.py"))
 # Jinja2 setup (site/templating.py); the markup itself lives in site/templates/.
@@ -438,9 +439,10 @@ TPLR = TPL.Renderer(filters={"clip": clip, "plural": plural, "human_date": human
 TPLR.env.globals["DOT"] = TPLR.render("partials/dot.html")   # the separator in markup
 
 BR.bind(globals())
+CP.bind(**{k: globals()[k] for k in ("plural", "clip", "human_date", "first_sentence", "safe_id", "Html", "SEP")})
 
 
-class Site(BR.BrowsePages):
+class Site(BR.BrowsePages, CP.CollectionPages):
     _writer = None   # thread pool for output files (see write)
     _pending = {}
 
@@ -2621,13 +2623,15 @@ class Site(BR.BrowsePages):
                 "settled": sum(1 for c in cf if c.get("status") != "open"),
                 "questions": len(col.get("open_questions") or []), "timeline": len(col.get("timeline") or [])}
 
-    def release_details_html(self, col):
+    def release_details_html(self, col, only=None):
         """One block per release (highlights, events with files in it, coverage, conflicts), then the
         'next release' note for an ongoing series. A release added to the record gets its block automatically."""
         mem = col.get("members") or {}
         evs = [e for e in mem.get("events") or [] if e in self.by_id]
         blocks = []
         for r in col.get("releases") or []:
+            if only is not None and r["id"] != only:
+                continue
             refs = set(r.get("refs") or [])
             cov = [e for e in evs if refs & (set(self.by_id[e][1].get("referenced_by") or [])
                                              | set((self.by_id[e][1].get("members") or {}).get("documents") or []))]
@@ -2644,7 +2648,7 @@ class Site(BR.BrowsePages):
                            "conflicts": conflicts})
         nxt = None
         rs = col.get("release_status") or {}
-        if rs:
+        if rs and not only:
             ne = rs.get("next_expected") or {}
             nxt = {"ongoing": rs.get("state") == "ongoing", "label": f"R{len(col.get('releases') or []) + 1:02d}",
                    "state": self._t(rs.get("state")), "as_of": self.date_text(rs.get("as_of")),
@@ -2659,7 +2663,8 @@ class Site(BR.BrowsePages):
         c = (COLS.get("collections") or {}).get(col["id"]) or {}
         gid = c.get("group") or COLS["defaults"].get(col.get("kind"), COLS["groups"][-1]["id"])
         g = next(x for x in COLS["groups"] if x["id"] == gid)
-        return {"group": g, "country": c.get("country") or "", "name": c.get("name") or col.get("title") or col["id"],
+        return {"group": g, "browse": c.get("browse") or ("issues" if g.get("unit") == "issue" else "releases"),
+                "country": c.get("country") or "", "name": c.get("name") or col.get("title") or col["id"],
                 "about": c.get("about") or first_sentence(col.get("summary") or "", 220)}
 
     def collection_groups(self, only=None):
@@ -2767,19 +2772,14 @@ class Site(BR.BrowsePages):
 
         sections = []
         M = lambda name, *a: self.macro("collection", name, *a)
-        # releases
+        # the way in: every release, issue or year, each with a page of its own listing everything in it
         rels = col.get("releases") or []
-        if rels:
-            rows = [{"anchor": safe_id(str(r.get("id"))), "id": self._t(r.get("id")), "title": r.get("title") or "",
-                     "url": r.get("url") or "", "date": self.date_text(r.get("date")), "count": self._t(r.get("count")),
-                     "nrefs": len(r.get("refs") or []), "note": r.get("note") or ""} for r in rels]
-            if unit:
-                intro = (f'{plural(s["files"], unit)} read. ' if s["files"] is not None else "") + \
-                    f"This archive put them into {plural(len(rels), 'group')} by period or editor."
-            else:
-                intro = f"{plural(len(rels), 'release')}, as the publisher labels them." + (
-                    f' The publisher\'s counts add up to {s["files"]} files.' if s["files"] is not None else "")
-            sections.append(("releases", f"{unit.capitalize()}s" if unit else "Releases", M("releases_body", intro, unit, rows, self.release_details_html(col))))
+        head, browse = self.collection_browse(col)
+        if browse:
+            sections.append(("browse", head, browse))
+        nxt = self.release_details_html(col, only="")      # the note on when the next release is expected
+        if nxt.strip():
+            sections.append(("next", "What comes next", nxt))
         # events covered
         evs = [e for e in mem.get("events") or [] if e in self.by_id]
         enc = [e for e in evs if not self.is_proceeding(self.by_id[e][1])]
@@ -2804,6 +2804,12 @@ class Site(BR.BrowsePages):
             cnt = Counter(self.verdict_of(self.by_id[a][1]) for a in case_evals)
             trs = [{"verdict": self.verdict_html(v), "n": f"{n:,}"} for v, n in cnt.most_common(40)]
             tally = M("tally", f"{len(case_evals):,}", trs, f"{len(cnt) - 40:,}" if len(cnt) > 40 else "")
+        # attributed views of single reports are on the reports' pages; hundreds of them would bury the views of the collection
+        single = [a for a in views if (self.by_id[a][1].get("about") or [])
+                  and all(self.by_id.get(x, ("",))[0] == "report" for x in self.by_id[a][1]["about"])]
+        if browse and len(single) > 25:
+            views = [a for a in views if a not in set(single)]
+            tally += M("single_views", f"{len(single):,}")
         sections.append(("analyses", "Explanations and critiques",
                          M("analyses_body", self.analyses_html(views) if views or not case_evals else "", tally)))
         if col.get("timeline"):
@@ -2815,28 +2821,17 @@ class Site(BR.BrowsePages):
         oqs = self.questions_html(col.get("open_questions"))
         if oqs:
             sections.append(("questions", "Open questions", oqs))
-        # documents grouped by release
-        docs = [d for d in mem.get("documents") or [] if d in self.by_id and self.by_id[d][0] == "document"]
-        placed, groups = set(), []
-        for r in rels:
-            in_rel = [d for d in r.get("refs") or [] if d in self.by_id and self.by_id[d][0] == "document"]
-            placed.update(in_rel)
-            if in_rel:
-                lis = self.capped_lis([self.doc_li(d, self.doc_status(d)) for d in sorted(in_rel, key=self.doc_sort_key)])
-                groups.append({"head": self._t(r.get("id")), "title": r.get("title") or "", "n": f"{len(in_rel):,}", "lis": lis})
-        rest = [d for d in docs if d not in placed]
-        if rest:
-            lis = self.capped_lis([self.doc_li(d, self.doc_status(d)) for d in sorted(rest, key=self.doc_sort_key)])
-            groups.append({"head": ("Not assigned to a group" if unit else "Not assigned to a release") if rels else "Documents", "title": "",
-                           "n": f"{len(rest):,}", "lis": lis})
-        all_docs = sorted(set(docs) | placed)
+        # how far the documents have been checked (the documents themselves are on the pages under "browse")
+        all_docs = self.col_docs(col)
         counts = [{"badge": avail_badge(st), "n": n} for st, n in sorted(
             Counter(self.doc_status(d) or "not_given" for d in all_docs).items(),
             key=lambda kv: (AVAIL_ORDER + [kv[0]]).index(kv[0]))]
-        sections.append(("documents", "Documents", M("documents_body", len(all_docs), counts, groups)))
+        sections.append(("documents", "Documents", M("documents_body", len(all_docs), counts, bool(browse))))
         other = []
         for grp, lbl in (("reports", "Witness reports"), ("people", "People")):
             ids = [x for x in mem.get(grp) or [] if x in self.by_id]
+            if grp == "reports" and browse and col["id"] != BLUEBOOK_COL:
+                continue                # each one is in the table of its release's, issue's or year's page
             if grp == "reports" and len(ids) > self.LIST_CAP:
                 # thousands of reports: one tile per year, opening that year's table (every report listed there)
                 self.rep_index()
@@ -2851,7 +2846,7 @@ class Site(BR.BrowsePages):
                 other.append({"years": False, "label": lbl, "n": f"{len(ids):,}",
                               "lis": self.capped_lis([self.macro("record", "link_li", self.rec_link(x)) for x in ids])})
         if other:
-            sections.append(("other", "Witness reports and people", M("other_body", other)))
+            sections.append(("other", "Witness reports and people" if len(other) > 1 else other[0]["label"], M("other_body", other)))
 
         sections = [{"id": k, "heading": h, "body": c} for k, h, c in sections]
         glance = [("Explanations", s["analyses"]), ("Open disagreements", s["open"]), ("Settled disagreements", s["settled"]),
@@ -2882,8 +2877,10 @@ class Site(BR.BrowsePages):
                             "pub_label": "Go to the publisher's release page" if gov else "Go to the scanned issues", "facts": self.facts_dl([(lbl, v) for lbl, v in col_facts]),
                             "summary_html": summary_html, "summary_text": col.get("summary") or "", "bb_cov": bb_cov,
                             "narr": bool(narr), "slug": slug, "pub_url": col.get("url") or "",
-                            "claims_topics": self.claims_topics_html(col["id"]), "sections": sections})
+                            "claims_topics": self.claims_topics_html(col["id"]), "about": place["about"],
+                            "browse": [x for x in sections if x["id"] == "browse"], "sections": [x for x in sections if x["id"] != "browse"]})
 
+        self.build_collection_groups(col, up)
         if narr:
             with open(os.path.join(REPO, narr), encoding="utf-8") as fh:
                 text = fh.read()
@@ -3755,6 +3752,10 @@ class Site(BR.BrowsePages):
                                 sub = path + "narrative/"
                                 self.write(sub, sp.forward_page(sp.room_url(rid, sub), self.base + sub,
                                                                 self.title_of(rid) + ": narrative"))
+                            if self.by_id[rid][0] == "collection":      # and so has each page inside a collection
+                                for sub, name in self.col_subpaths(self.by_id[rid][1]):
+                                    self.write(sub, sp.forward_page(sp.room_url(rid, sub), self.base + sub,
+                                                                    f"{self.title_of(rid)}: {name}"))
                         continue
                     self.write(path, sp.forward_page(path, self.base + path, self.title_of(rid)))   # relinked by write()
             return

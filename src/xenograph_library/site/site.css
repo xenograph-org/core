@@ -610,3 +610,11 @@ sup.fn a:hover { text-decoration: underline; }
   .rep-table tr.yr-row { display: block; padding: 0; }
   .rep-table tr.yr-row th { display: block; padding: var(--space-8) var(--space-14); }
 }
+
+/* pages inside a collection */
+.col-groups > li { padding: var(--space-10) 0; border-top: 1px solid var(--line); }
+.col-groups > li:first-child { border-top: 0; }
+ul.col-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.col-steps { display: flex; flex-wrap: wrap; gap: var(--space-10); }
+.col-steps .pg { white-space: normal; height: auto; }
+.doc-list .doc-list { margin: var(--space-8) 0 0 var(--space-16); }

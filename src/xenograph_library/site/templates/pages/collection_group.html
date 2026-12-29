@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% macro steps() -%}
+{% if prev or nxt %}<nav class="pager col-steps" aria-label="Previous and next">{% if prev %}<a class="pg pg-step" rel="prev" href="{{ prev.href }}">Previous: {{ prev.title }}</a>{% endif %}{% if nxt %}<a class="pg pg-step" rel="next" href="{{ nxt.href }}">Next: {{ nxt.title }}</a>{% endif %}</nav>{% endif %}
+{%- endmacro %}
+{% macro item(i) -%}
+<li><a href="{{ i.href }}"><cite>{{ i.title }}</cite></a>{% if i.meta %} <span class="small muted">{{ i.meta }}</span>{% endif %} {{ i.badge }}{% if i.held %} <span class="small"><strong>{{ i.held }}</strong></span>{% endif %}{% if i.text %}<br><span class="small">{{ i.text }}</span>{% endif %}{% if i.read %}<br><a class="small" href="{{ i.read }}" rel="nofollow noopener">Read the original</a>{% endif %}{% if i.kids %}<ul class="doc-list">{% for k in i.kids %}{{ item(k) }}{% endfor %}</ul>{% endif %}</li>
+{%- endmacro %}
+{% block body %}
+<h1>{{ h1 }}</h1>
+{% if facts or bits %}<p class="muted">{{ (facts + bits)|join(SEP) }}</p>{% endif %}
+{% if note %}<p>{{ note }}</p>{% endif %}
+{% if record or read or source %}<p class="btn-row">{% if read %}<a class="btn" href="{{ read }}" rel="nofollow noopener">Read the original</a>{% endif %}{% if source %}<a class="btn btn-ghost" href="{{ source }}" rel="nofollow noopener">Publisher's page</a>{% endif %}{% if record %}<a class="btn btn-ghost" href="{{ record }}">Record and citation</a>{% endif %}</p>{% endif %}
+{{ steps() }}
+{% if items %}<section class="block" id="items" aria-labelledby="items-h"><h2 id="items-h">{{ what|capitalize }}s ({{ items|length }})</h2><ul class="doc-list">{% for i in items %}{{ item(i) }}{% endfor %}</ul></section>{% endif %}
+{% if cases %}<section class="block" id="cases" aria-labelledby="cases-h"><h2 id="cases-h">Cases ({{ n_cases }})</h2><p class="intro">Case pages that draw on these {{ what }}s.</p>{{ cases|safe }}</section>{% endif %}
+{% if table %}<section class="block" id="reports" aria-labelledby="reports-h"><h2 id="reports-h">Witness reports ({{ n_rows }})</h2>{{ table|safe }}</section>{% endif %}
+{% if extra %}<section class="block" id="more" aria-labelledby="more-h"><h2 id="more-h">Also recorded with it</h2><ul class="plain-list">{% for x in extra %}<li>{{ x|safe }}</li>{% endfor %}</ul></section>{% endif %}
+{{ details|safe }}
+{{ steps() }}
+{% endblock %}

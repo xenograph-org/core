@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xenograph-library"
-version = "0.2.4"
+version = "0.2.5"
 description = "Xenograph library toolkit: schema, vocabularies, validator, table and site builders, split and catalog tools"
 readme = "README.md"
 license = { file = "LICENSE" }

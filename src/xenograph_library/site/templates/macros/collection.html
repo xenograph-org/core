@@ -31,11 +31,6 @@
 
 {# --- section bodies of a collection page --- #}
 
-{# rows: [{anchor, id, title, url, date, count, nrefs, note}]; details: the release-by-release block (HTML) #}
-{% macro releases_body(intro, unit, rows, details) -%}
-<p class="intro">{{ intro }}</p><div class="table-wrap"><table class="releases"><thead><tr><th scope="col">{{ "Group" if unit else "Release" }}</th><th scope="col">Date</th><th scope="col">{{ "Issues" if unit else "Files" }}</th><th scope="col">Records here</th><th scope="col">Note</th></tr></thead><tbody>{% for r in rows %}<tr><th scope="row" id="release-{{ r.anchor }}">{{ r.id }}{% if r.title %} <span class="small muted">{{ r.title }}</span>{% endif %}{% if r.url %} <a class="small" href="{{ r.url }}" rel="nofollow noopener">source page</a>{% endif %}</th><td class="when">{{ r.date }}</td><td>{{ r.count }}</td><td>{{ r.nrefs }}</td><td>{{ r.note }}</td></tr>{% endfor %}</tbody></table></div>{{ details|safe }}
-{%- endmacro %}
-
 {# cards: the case cards (li items) or compact: a finished compact list; both HTML #}
 {% macro events_body(count_text, cards, compact) -%}
 <p class="intro">{{ count_text }} whose records draw on this collection's files. Each case page links back here.</p>{% if compact %}{{ compact|safe }}{% elif cards %}<ul class="event-list">{{ cards|safe }}</ul>{% else %}<p class="muted">No cases linked yet.</p>{% endif %}
@@ -50,13 +45,17 @@
 <h3>Official evaluations of single cases ({{ total }})</h3><p class="intro">How the cases were evaluated, by the evaluation as written (each one is on its witness report's page, attributed to the office that made it).</p><div class="table-wrap"><table class="data"><thead><tr><th scope="col">Evaluation</th><th scope="col">Cases</th></tr></thead><tbody>{% for r in rows %}<tr><th scope="row">{{ r.verdict|safe }}</th><td>{{ r.n }}</td></tr>{% endfor %}</tbody></table></div>{% if more %}<p class="small muted">and {{ more }} other wordings.</p>{% endif %}
 {%- endmacro %}
 
+{% macro single_views(n) -%}
+<p class="intro">Another {{ n }} explanations are about single witness reports; each is on its report's page.</p>
+{%- endmacro %}
+
 {% macro analyses_body(analyses, tally_html) -%}
 <p class="intro">Attributed views of the collection or of how it was released, shown side by side. None is presented as the answer. Listed by date.</p>{{ analyses|safe }}{{ tally_html|safe }}
 {%- endmacro %}
 
-{# counts: [{badge (HTML), n}]; groups: [{head, title, n, lis (HTML)}] #}
-{% macro documents_body(n, counts, groups) -%}
-<p class="intro">{{ n }} documents recorded in the archive, grouped by release, each with how far it has been checked.</p>{% if n %}<dl class="avail-counts">{% for c in counts %}<div><dt>{{ c.badge|safe }}</dt> <dd>{{ c.n }}</dd></div> {% endfor %}</dl>{% for g in groups %}<h3 class="src-h">{{ g.head }}{% if g.title %}{{ SEP }}{{ g.title }}{% endif %} ({{ g.n }})</h3><ul class="doc-list">{{ g.lis|safe }}</ul>{% endfor %}{% else %}<p class="muted">No documents recorded yet.</p>{% endif %}
+{# counts: [{badge (HTML), n}]; browse: whether the page starts with the list of groups that hold them #}
+{% macro documents_body(n, counts, browse) -%}
+<p class="intro">{% if n %}{{ "{:,}".format(n) }} documents are recorded in the archive. {% if browse %}<a href="#browse">Open the list above</a> to see them; this{% else %}This{% endif %} is how far they have been checked.</p><dl class="avail-counts">{% for c in counts %}<div><dt>{{ c.badge|safe }}</dt> <dd>{{ c.n }}</dd></div> {% endfor %}</dl>{% else %}No documents recorded yet.</p>{% endif %}
 {%- endmacro %}
 
 {# groups: either {years: true, label, n, bb, base, tiles: [{y, n}], nodate} or {years: false, label, n, lis (HTML)} #}

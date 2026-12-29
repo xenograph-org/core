@@ -13,13 +13,15 @@ groups:                       # in page order
   - id: magazines
     heading: Magazines
     label: Magazine
-    unit: issue             # what one file is called (default: file, counted by release)
+    unit: issue             # its collections are browsed issue by issue; what one file is called (default: file, counted by release)
     intro: >-
       Privately published magazines about UFOs. They are not official files: an article is the account or opinion of
       its writer. The issues are cited, summarized and linked, not copied.
+# browse (per collection): releases (the default), issues, years or blue-book: what a reader clicks through.
 defaults: {government_release: government, archive: government, compilation: government, database: magazines, other: magazines}
 collections:
   col-project-blue-book:
+    browse: blue-book       # its year pages already exist at /blue-book/<year>/
     country: United States
     name: Project Blue Book
     about: "The Air Force's own case files on UFO sightings, from Projects Sign, Grudge and Blue Book."
@@ -56,6 +58,7 @@ collections:
     name: Australian government UFO files
     about: "Air force, defence and civil aviation files on unusual aerial sightings, held by the National Archives of Australia."
   col-brazil-arquivo-nacional-ovni:
+    browse: years           # most of its files are not tied to a release
     country: Brazil
     name: Brazilian Air Force UFO files
     about: "Air force papers handed to Brazil's national archive from 2008 on."
