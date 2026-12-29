@@ -61,6 +61,21 @@ def where_parts(catalog):
         return json.load(fh)
 
 
+def keep_picture_addresses(rooms, front):
+    """Hosted pictures keep their address on the domain, /assets/pictures/<file>: pages elsewhere and picture searches
+    link the file itself, and GitHub Pages cannot forward a file. The rooms' own copies are what their pages show."""
+    n = 0
+    dst = os.path.join(front, "assets", "pictures")
+    for _room, d in sorted(rooms.items()):
+        src = os.path.join(d, "assets", "pictures")
+        if os.path.isdir(src):
+            os.makedirs(dst, exist_ok=True)
+            for fn in sorted(os.listdir(src)):
+                shutil.copyfile(os.path.join(src, fn), os.path.join(dst, fn))
+                n += 1
+    return n
+
+
 def ended_page(cards, c, canonical):
     """The page at the permanent address of a card that ended (withdrawn, merged, moved out), or None."""
     rid = c["id"]
@@ -182,6 +197,7 @@ def assemble(lib, catalog, rooms, out_root, front_build=None):
     lib.build_front(catalog, [rooms[k] for k in sorted(rooms)], fb)
     out = {common.FRONT: front_desk(fb, os.path.join(out_root, common.FRONT), shelves, catalog,
                                        lib.base_url)}
+    keep_picture_addresses(rooms, out[common.FRONT])
     for name, s in sorted(generated_shelves(shelves).items()):
         d = os.path.join(out_root, name)
         if name == "api":

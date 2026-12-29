@@ -20,7 +20,7 @@ except ImportError:
     sys.path.insert(0, os.path.join(HERE, os.pardir, "src"))
     import xenograph_library  # noqa: E402
 from xenograph_library import cli  # noqa: E402
-from xenograph_library.librarian import checks, common, desk  # noqa: E402
+from xenograph_library.librarian import checks, common, desk, generated  # noqa: E402
 
 GHOSTS = os.path.join(HERE, "split", "ghosts-data")
 GOOD = os.path.join(HERE, "fixtures", "catalog", "good")
@@ -211,6 +211,16 @@ class Library_(Environment):
             self.assertEqual(rep["addresses"].get("ended_ok"), 3, rep["address_failures"])
             with open(os.path.join(L.sites, "front", "events", "test-old-name", "index.html"), encoding="utf-8") as fh:
                 self.assertIn("url=/events/" + evt[4:] + "/", fh.read())
+
+    def test_pictures_keep_their_address_on_the_domain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for room, fn in (("a", "one.jpg"), ("b", "two.jpg")):
+                os.makedirs(os.path.join(tmp, room, "assets", "pictures"))
+                open(os.path.join(tmp, room, "assets", "pictures", fn), "w").close()
+            os.makedirs(os.path.join(tmp, "c"))
+            rooms = {r: os.path.join(tmp, r) for r in "abc"}
+            self.assertEqual(generated.keep_picture_addresses(rooms, os.path.join(tmp, "front")), 2)
+            self.assertEqual(sorted(os.listdir(os.path.join(tmp, "front", "assets", "pictures"))), ["one.jpg", "two.jpg"])
 
     def test_move_by_the_safe_order_then_undo_a_second_one(self):
         with tempfile.TemporaryDirectory() as tmp:
