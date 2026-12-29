@@ -95,6 +95,7 @@ collections:
     name: Ministry of Defence UFO files
     about: "The ministry's UFO files, opened by The National Archives between 2008 and 2013 and since."
   col-small-countries-official-ufo-papers:
+    browse_heading: Browse by country     # its releases are one per country
     country: Several countries
     name: Countries with only a few papers
     about: "Official papers from countries that have published only a handful, such as Belgium, Japan, Mexico and Sweden."

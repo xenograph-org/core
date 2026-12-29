@@ -12,9 +12,9 @@ catalog decides where it leads.
 ## Install
 
 ```sh
-pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.2.6"
+pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.2.7"
 # with the site search index (Pagefind) and Parquet output:
-pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.2.6"
+pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.2.7"
 ```
 
 Python 3.10 or later. The version is pinned in `pyproject.toml` and `src/xenograph_library/__init__.py`; a data

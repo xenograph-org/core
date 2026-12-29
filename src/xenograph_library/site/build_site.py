@@ -2666,6 +2666,7 @@ class Site(BR.BrowsePages, CP.CollectionPages):
         gid = c.get("group") or COLS["defaults"].get(col.get("kind"), COLS["groups"][-1]["id"])
         g = next(x for x in COLS["groups"] if x["id"] == gid)
         return {"group": g, "browse": c.get("browse") or ("issues" if g.get("unit") == "issue" else "releases"),
+                "browse_heading": c.get("browse_heading") or "",
                 "country": c.get("country") or "", "name": c.get("name") or col.get("title") or col["id"],
                 "about": c.get("about") or first_sentence(col.get("summary") or "", 220)}
 

@@ -162,6 +162,10 @@ class CollectionPages:
                 add("other-reports", "Witness reports without a file here", [], rows=loose)
         if about and mode != "blue-book":
             add("about", "Articles and pages about this collection", about)
+        names = [g["title"] for g in out]
+        for g in out:                                        # two releases with one name: the date tells them apart
+            if mode == "releases" and names.count(g["title"]) > 1 and g["date"]:
+                g["title"] += f" ({g['date']})"
         for g in out:
             g["all_docs"] = [x for d in g["docs"] for x in [d] + tree["kids"].get(d, [])]
             rows = {r["id"]: r for d in g["docs"] for r in self.tree_reps(tree, d)}
@@ -292,12 +296,12 @@ class CollectionPages:
             if g["rows"]:
                 sub.append(plural(len(g["rows"]), "witness report"))
             parts[-1]["rows"].append({"href": f"{base}{g['slug']}/", "title": g["title"], "date": g["date"], "sub": ", ".join(sub),
-                                      "note": re.sub(r"[;:,]\s*$", "...", first_sentence(g["note"], 180)), "anchor": safe_id(str(g["rel"]["id"])) if g["rel"] else ""})
+                                      "note": re.sub(r"[;:,]\s*$", ".", first_sentence(g["note"], 180)), "anchor": safe_id(str(g["rel"]["id"])) if g["rel"] else ""})
         used = {str(g["rel"]["id"]) for g in groups if g["rel"]}
         plain = [] if pl["browse"] == "issues" else [
             {"href": "", "title": r.get("title") or str(r["id"]), "date": self.date_text(r.get("date")), "sub": "" if tiles else "nothing recorded from it yet",
              "note": r.get("note") or "", "anchor": safe_id(str(r["id"]))} for r in col.get("releases") or [] if str(r["id"]) not in used]
         if plain:
             parts.append({"heading": "How the files were released" if tiles else "Releases without files here", "rows": plain, "plain": True})
-        return ({"issues": "Browse by issue", "years": "Browse by year"}.get(pl["browse"], "Browse the releases" if col.get("releases") else "Browse the files"),
+        return (pl["browse_heading"] or {"issues": "Browse by issue", "years": "Browse by year"}.get(pl["browse"], "Browse the releases" if col.get("releases") else "Browse the files"),
                 self.render("partials/collection_browse.html", tiles=tiles, parts=parts))
