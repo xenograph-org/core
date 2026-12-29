@@ -1,0 +1,38 @@
+{
+ "address_shards": 4,
+ "by_status": {
+  "live": 10
+ },
+ "by_type": {
+  "analysis": 2,
+  "document": 1,
+  "event": 3,
+  "person": 1,
+  "report": 3
+ },
+ "card_shards": 4,
+ "cards": 10,
+ "format": 1,
+ "shelves": {
+  "ghosts-1950s": {
+   "estimated": true,
+   "kind": "room",
+   "mb": 0.4,
+   "records": 7
+  },
+  "ghosts-records": {
+   "commit": null,
+   "files": 11,
+   "kind": "stacks",
+   "mb": 0.0,
+   "records": 10
+  },
+  "ghosts-shared": {
+   "estimated": true,
+   "kind": "room",
+   "mb": 0.6,
+   "records": 3
+  }
+ },
+ "toolkit": "0.1.0"
+}

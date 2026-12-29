@@ -1,0 +1,86 @@
+{# Pieces of the event (case, hearing / briefing, short entry) pages. Import with {% from "macros/event.html" import ... %}
+   or call from Python with Site.macro("event", name, ...). #}
+
+{# The "When" value of the facts box, with the span of the sources when they run well past the incident. #}
+{% macro when_fact(when, span) -%}
+{{ when }}{% if span %} <span class="muted small">({{ span }})</span>{% endif %}
+{%- endmacro %}
+
+{% macro chips_in(kinds) -%}
+<span class="chips chips-in">{{ kinds }}</span>
+{%- endmacro %}
+
+{% macro disputes(text) -%}
+<a href="#conflicts">{{ text }} between sources</a>
+{%- endmacro %}
+
+{# items: [(href, label)] #}
+{% macro kind_links(items, cls) -%}
+{% for href, label in items %}<a class="{{ cls }}" href="{{ href }}">{{ label }}</a>{% endfor %}
+{%- endmacro %}
+
+{# items: [{text, note}]: witness roles with counts, never names #}
+{% macro witnesses(items) -%}
+{% for w in items %}{% if not loop.first %}{{ DOT }}{% endif %}<span class="wit"{% if w.note %} title="{{ w.note }}"{% endif %}>{{ w.text }}</span>{% endfor %}
+{%- endmacro %}
+
+{# "What officials said": rows [{date, who, what, href}] in time order; more: how many are left out between the
+   first rows and the tail (the latest), so the first statement never stands alone as the last word. #}
+{% macro off_row(r) -%}
+<li>{% if r.date %}<span class="off-date">{{ r.date }}</span> {% endif %}<a href="{{ r.href }}">{{ r.who }}</a>: {% if r.quoted %}<q>{{ r.what }}</q>{% else %}{{ r.what }}{% endif %}</li>
+{%- endmacro %}
+{% macro verdicts(rows, more=0, tail=()) -%}
+<ol class="off-list">{% for r in rows %}{{ off_row(r) }}{% endfor %}{% if more %}<li class="muted small"><a href="#analyses">{{ more }} more official statement{{ "s" if more != 1 }}</a></li>{% endif %}{% for r in tail %}{{ off_row(r) }}{% endfor %}</ol>
+{%- endmacro %}
+
+{# One document in a list: title, publication and date, availability badge. meta is plain text. #}
+{% macro doc_li(href, title, meta, badge) -%}
+<li><a href="{{ href }}"><cite>{{ title }}</cite></a>{% if meta %} <span class="small">{{ meta }}</span>{% endif %} {{ badge }}</li>
+{%- endmacro %}
+
+{# "In collections", "In topics", "Discussed in" lines. links: [(href, text)] #}
+{% macro in_line(label, links) -%}
+<div class="small in-cols"><span class="lbl">{{ label }}</span> <ul class="in-list">{% for href, text in links %}<li><a href="{{ href }}">{{ text }}</a></li>{% endfor %}</ul></div>
+{%- endmacro %}
+
+{# Section bodies #}
+{% macro sec_analyses(camps, cards) -%}
+<p class="intro">Each explanation is attributed to whoever gave it, shown side by side. None is presented as the answer.</p>{{ camps }}{{ cards }}
+{%- endmacro %}
+
+{% macro sec_reports(reps) -%}
+<p class="intro">What was reported, without verdicts. Times and places as the sources give them.</p><ul class="rep-list">{% for r in reps %}<li class="card rep-card">
+<p class="small muted">{{ r.start }}</p>
+<h3><a href="{{ r.url }}">{{ r.loc }}</a></h3>
+<p>{{ r.summary }}</p>{% if r.verdicts %}<p>{% for v in r.verdicts %} {{ v }}{% endfor %}</p>{% endif %}
+
+</li>{% endfor %}</ul>
+{%- endmacro %}
+
+{% macro sec_sources(intro, docs) -%}
+<p class="intro">{{ intro }}</p>{{ docs }}
+{%- endmacro %}
+
+{# groups: [{label, ids}] #}
+{% macro sec_other(groups) -%}
+<p class="intro">Private people appear only by role and pseudonymous ID. Context facts say what else was present; they do not say what anything was.</p>{% for g in groups %}<h3>{{ g.label }} ({{ g.ids|length }})</h3><ul class="plain-list">{% for x in g.ids %}<li>{{ py.rec_link(x, title=True) }}</li>{% endfor %}</ul>{% endfor %}
+{%- endmacro %}
+
+{# Pictures (data/pictures/, docs/HOWTO_add_picture.md). The rights label, linking the licence or rights page when known. #}
+{% macro rights_label(label, href) -%}
+{% if href %}<a href="{{ href }}" rel="nofollow noopener">{{ label }}</a>{% else %}{{ label }}{% endif %}
+{%- endmacro %}
+
+{# One hosted picture: f = {id, src, width, height, alt, caption, credit, rights, rights_href, source_href, record_href}.
+   with_record: link the picture's own record page (not on that page itself). #}
+{% macro figure(f, with_record=True) -%}
+<figure class="pic card"{% if with_record %} id="{{ f.id }}"{% endif %}>{% if f.video %}<video class="pic-img" src="{{ f.src }}" width="{{ f.width }}" height="{{ f.height }}" controls preload="none" aria-label="{{ f.alt }}"></video>{% else %}<a class="pic-img" href="{{ f.src }}"><img src="{{ f.src }}" width="{{ f.width }}" height="{{ f.height }}" alt="{{ f.alt }}" loading="lazy" decoding="async"></a>{% endif %}
+<figcaption><p>{{ f.caption }}</p><p class="small pic-credit">{{ f.credit }}</p><p class="small muted">{{ rights_label(f.rights, f.rights_href) }}{% if f.source_href and f.source_href != f.rights_href %}{{ DOT }}<a href="{{ f.source_href }}" rel="nofollow noopener">Source</a>{% endif %}{% if with_record %}{{ DOT }}<a href="{{ f.record_href }}">About this picture</a>{% endif %}</p></figcaption></figure>
+{%- endmacro %}
+
+{# figs: hosted pictures (figure above); links: pictures held elsewhere, shown as credited links, never copied. #}
+{% macro sec_pictures(figs, links) -%}
+<p class="intro">Drawings and photographs from the sources, each with its credit and why it may be shown. A picture shows what was drawn or photographed; it does not say what anything was. Pictures in copyright are linked, not copied.</p>
+{% if figs %}<div class="pic-grid">{% for f in figs %}{{ figure(f) }}{% endfor %}</div>{% endif %}
+{% if links %}<h3>Held elsewhere (linked, not copied)</h3><ul class="pic-links">{% for l in links %}<li id="{{ l.id }}"><a href="{{ l.source_href }}" rel="nofollow noopener">{{ l.title }}</a><p class="small">{{ l.caption }}</p><p class="small pic-credit">{{ l.credit }}</p><p class="small muted">{{ rights_label(l.rights, l.rights_href) }}{{ DOT }}<a href="{{ l.record_href }}">About this picture</a></p></li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}

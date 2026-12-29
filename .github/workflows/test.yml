@@ -1,0 +1,55 @@
+name: test
+
+# Cheapest checks first: the unit tests and fixtures (seconds), then the toolkit against the present public records
+# repository (minutes: a full checkout, the validator and a catalog build), only when the first job passed.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the toolkit
+        run: pip install .
+      - name: The command answers
+        run: |
+          library --help
+          test "$(library version)" = "$(python -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+      - name: Unit tests and fixtures (catalog, validator, ghost topic, partition, privacy of these files)
+        run: python -m unittest discover -s tests -v
+      - name: Reader helpers
+        run: python tests/test_reader.py
+
+  records:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the toolkit
+        run: pip install .
+      # The UFO stacks shelf: the present public repository, until it moves to the organization.
+      - uses: actions/checkout@v4
+        with:
+          repository: connorhub-labs/Xenograph
+          path: stacks
+      - name: Validate the records
+        run: library validate --data stacks -q
+      - name: Build and check a catalog of them
+        run: |
+          mkdir -p "$RUNNER_TEMP/catalog"
+          cp tests/fixtures/catalog-ufo/shelves.yaml "$RUNNER_TEMP/catalog/"
+          library catalog build --shelves "$RUNNER_TEMP/catalog/shelves.yaml" --stacks ufo-records=stacks --out "$RUNNER_TEMP/catalog"
+          library catalog check "$RUNNER_TEMP/catalog" --stacks ufo-records=stacks

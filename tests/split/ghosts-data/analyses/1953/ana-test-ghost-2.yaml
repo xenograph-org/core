@@ -1,0 +1,31 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: ana-test-ghost-2
+record_type: analysis
+kind: identification_hypothesis
+title: '[INVENTED TEST DATA] Witness account kept as reported for the staircase report'
+about:
+- rpt-test-ghost-1
+author:
+  type: organization
+  name: Invented test author
+date:
+  as_written: March 1953
+  value: '1953-03-01'
+  precision: day
+  status: known
+  origin: manual
+  note: Invented test record for the split trial. Nothing here happened and no source exists.
+method: Invented test record for the split trial. Nothing here happened and no source exists.
+responds_to:
+- ana-test-ghost-1
+response_stance:
+  ana-test-ghost-1: disagrees
+points:
+- claim: The lamp was not lit that night (invented).
+  evidence:
+  - ref: doc-test-ghost-1
+    pages: invented
+  bearing: complicates
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

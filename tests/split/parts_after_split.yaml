@@ -1,0 +1,27 @@
+# Trial: tools/split/parts.yaml after two changes, to test that permanent and old addresses keep working:
+#  - ufo-1940s is split in two (1940-1946 and 1947-1949), as a part that grew past the limit would be;
+#  - three records are moved by hand from ufo-early to ufo-shared.
+limit_mb: 700
+multi: own_date
+moves:
+  evt-airship-wave-1896-1897: ufo-shared
+  doc-stpaul-globe-1904-03-09-bigger-than-the-sun: ufo-shared
+  pic-airship-wave-1897-st-paul-globe-13-apr: ufo-shared
+topics:
+  ufo:
+    data: data
+    shared: ufo-shared
+    parts:
+      - {name: ufo-early, to: "1939"}
+      - {name: ufo-1940-1946, from: "1940", to: "1946"}
+      - {name: ufo-1947-1949, from: "1947", to: "1949"}
+      - {name: ufo-1950-1953, from: "1950", to: "1953"}
+      - {name: ufo-1954-1959, from: "1954", to: "1959"}
+      - {name: ufo-1960-1965, from: "1960", to: "1965"}
+      - {name: ufo-1966-1969, from: "1966", to: "1969"}
+      - {name: ufo-1970-1999, from: "1970", to: "1999"}
+      - {name: ufo-2000s, from: "2000"}
+  ghosts:
+    data: tests/split/ghosts-data
+    shared: ghosts
+    parts: []

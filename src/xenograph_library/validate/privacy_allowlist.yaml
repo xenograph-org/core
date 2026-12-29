@@ -1,0 +1,10 @@
+# Legitimate hits of privacy_patterns.yaml in the toolkit's own files. Prefer rewording over allowlisting.
+# A data repository keeps its own list in validate/privacy_allowlist.yaml; when it has one, that list is used
+# instead of this one.
+# Each entry: pattern (id), file (path from the repository root, * allowed), text (the exact wording that holds the
+# match, on one line), reason. Only a match inside `text` is let through.
+allow:
+  - pattern: email
+    file: src/xenograph_library/site/templates/pages/about_archive.html
+    text: "contact@xenograph.org"
+    reason: The archive's published contact address, shown on its About page.

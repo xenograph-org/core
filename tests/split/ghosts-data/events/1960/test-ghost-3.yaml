@@ -1,0 +1,24 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: evt-test-ghost-3
+record_type: event
+event_kind: encounter
+title: '[INVENTED TEST DATA] Lights in the Testshire churchyard, 1960 (short entry)'
+category: apparitions
+region: Testshire, England, UK
+period:
+  start: '1960-01-01'
+  end: '1960-01-01'
+description: Invented test record for the split trial. Nothing here happened and no source exists. Lights in the Testshire
+  churchyard, 1960 (short entry).
+members:
+  documents:
+  - doc-test-ghost-1
+timeline: []
+conflicts: []
+open_questions: []
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)
+record_status: stub
+referenced_by:
+- doc-test-ghost-1

@@ -1,0 +1,30 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: evt-test-ghost-1
+record_type: event
+event_kind: encounter
+title: '[INVENTED TEST DATA] Figure on the staircase at Testshire Hall, November 1952'
+category: apparitions
+region: Testshire, England, UK
+period:
+  start: '1952-11-03'
+  end: '1952-11-03'
+description: Invented test record for the split trial. Nothing here happened and no source exists. Figure on the staircase
+  at Testshire Hall, November 1952.
+members:
+  reports:
+  - rpt-test-ghost-1
+  - rpt-test-ghost-2
+  documents:
+  - doc-test-ghost-1
+  - doc-atlantaconstitution-1948-07-25-chiles-whitted
+  people:
+  - witness:test-ghost-caretaker
+  analyses:
+  - ana-test-ghost-1
+  - ana-test-ghost-2
+timeline: []
+conflicts: []
+open_questions: []
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

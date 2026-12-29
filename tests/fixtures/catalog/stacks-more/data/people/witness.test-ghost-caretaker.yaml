@@ -1,0 +1,10 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: witness:test-ghost-caretaker
+record_type: person
+public: false
+basis: invented test data
+label: A caretaker (invented test person)
+role: Caretaker (invented)
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

@@ -1,0 +1,23 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: evt-test-ghost-2
+record_type: event
+event_kind: encounter
+title: '[INVENTED TEST DATA] Cold room at the Old Mill, February 1987'
+category: apparitions
+region: Testshire, England, UK
+period:
+  start: '1987-02-14'
+  end: '1987-02-14'
+description: Invented test record for the split trial. Nothing here happened and no source exists. Cold room at the Old Mill,
+  February 1987.
+members:
+  reports:
+  - rpt-test-ghost-3
+  documents:
+  - doc-test-ghost-2
+timeline: []
+conflicts: []
+open_questions: []
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

@@ -1,0 +1,15 @@
+# Plain decades (quiet decades sharing a part); compared against parts.yaml by partition.py report.
+limit_mb: 700
+multi: own_date
+topics:
+  ufo:
+    data: data
+    shared: ufo-shared
+    parts:
+      - {name: ufo-early, to: "1939"}
+      - {name: ufo-1940s, from: "1940", to: "1949"}
+      - {name: ufo-1950s, from: "1950", to: "1959"}
+      - {name: ufo-1960s, from: "1960", to: "1969"}
+      - {name: ufo-1970s, from: "1970", to: "1979"}
+      - {name: ufo-1980-1999, from: "1980", to: "1999"}
+      - {name: ufo-2000s, from: "2000"}

@@ -1,0 +1,35 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: rpt-test-ghost-2
+record_type: report
+source: document
+source_ref:
+  document: doc-test-ghost-1
+  pages: invented
+category: surface
+observed:
+  start:
+    as_written: '1952-11-09'
+    value: '1952-11-09'
+    precision: day
+    status: known
+    origin: manual
+    note: Invented test record for the split trial. Nothing here happened and no source exists.
+location:
+  as_written: Testshire Hall, Testshire
+  precision: city
+  status: known
+  origin: manual
+  note: Invented test record for the split trial. Nothing here happened and no source exists.
+witnesses:
+  count:
+    value: 1
+    status: known
+    origin: manual
+  kind:
+  - not_stated
+summary: '[INVENTED TEST DATA] Footsteps were reported in an empty gallery.'
+privacy:
+  names_removed: true
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

@@ -1,0 +1,107 @@
+# Light terms: colour and appearance of reported lights.
+vocab: light
+colors:
+  - id: red
+    definition: Reported as red.
+    examples: ["red light"]
+    not_to_be_confused_with: [orange_yellow]
+  - id: green
+    definition: Reported as green.
+    examples: ["red-green lights (split into red and green)"]
+    not_to_be_confused_with: [blue_green]
+  - id: blue
+    definition: Reported as blue.
+    examples: ["blue and white"]
+    not_to_be_confused_with: [blue_green]
+  - id: blue_green
+    definition: Reported as blue-green (single colour term in the source).
+    examples: ["red, yellow, blue-green (USAF statement)"]
+    not_to_be_confused_with: [blue, green]
+  - id: white
+    definition: Reported as white.
+    examples: ["white light"]
+    not_to_be_confused_with: []
+  - id: yellow
+    definition: Reported as yellow.
+    examples: []
+    not_to_be_confused_with: [orange_yellow]
+  - id: orange_yellow
+    definition: Reported as orange-yellow (single colour term in the source).
+    examples: ["red, green and orange-yellow lights (Chelsea police, trip log p.52)"]
+    not_to_be_confused_with: [yellow, red]
+  - id: orange
+    definition: Reported as orange (including "fiery orange" and orange-red shades named as orange).
+    examples: ["a tiny orange ball (Pett, AP, 22 Jul 1952)", "an orange ball of fire (Andrews airman, 20 Jul 1952)", "light blue and at bottom was sort of orange color (Socorro, 1964)", "changed rapidly from white to orange (Sky and Telescope, Feb 1966)"]
+    not_to_be_confused_with: [orange_yellow, red]
+  - id: amber
+    definition: Reported as amber (an amber-coloured light or ball).
+    examples: ["large amber colored ball (Flying Objects Report message, 29 Jul 1952)"]
+    not_to_be_confused_with: [orange, orange_yellow, yellow]
+  - id: violet
+    definition: Light reported as violet or purple.
+    examples: ["a brilliant violet color (Michalak, Falcon Lake, Winnipeg Tribune, 22 May 1967)", "Intense purple light shone from apertures (Condon Report, Case 22)"]
+    not_to_be_confused_with: [blue]
+  - id: silver
+    definition: Reported as silver or silvery.
+    examples: ["a bright spot, silvery (Larson AFB report, 1957)"]
+    not_to_be_confused_with: [white]
+  - id: pink
+    definition: Reported as pink, pinkish or pinkish red.
+    examples: ["silver, blue, pink, reddish orange (Larson AFB report, 1957)"]
+    not_to_be_confused_with: [red, orange]
+  - id: golden
+    definition: Reported as golden.
+    examples: ["silver changing to light blue, golden, pink (Larson AFB report, 1957)"]
+    not_to_be_confused_with: [yellow, orange_yellow]
+  - id: gray
+    definition: Reported as gray or grayish, including "grayish to invisible".
+    examples: ["light gray with a darker gray core (Oak Ridge report, 1950)"]
+    not_to_be_confused_with: [silver, white]
+  - id: pearly
+    definition: Reported as pearly or pearl-coloured, with an iridescent sheen.
+    examples: ["pearly iridescence, not a normal metallic look (Kenya report, 1950)"]
+    not_to_be_confused_with: [silver, white]
+behaviors:
+  - id: glow
+    definition: Diffuse glowing light, without a stated point source.
+    examples: ["glowing lights near the ground"]
+    not_to_be_confused_with: [steady]
+  - id: steady
+    definition: Light reported as constant.
+    examples: []
+    not_to_be_confused_with: [glow]
+  - id: flashing
+    definition: Light reported as flashing or blinking on and off.
+    examples: ["lights flashing red, white and green"]
+    not_to_be_confused_with: [pulsing]
+  - id: pulsing
+    definition: Light reported as brightening and dimming without going out.
+    examples: []
+    not_to_be_confused_with: [flashing]
+  - id: sequential
+    definition: Several lights in a group reported as lighting or flashing one after another in a fixed order (along a row and back).
+    examples: ["only one light would be on at a time... pulsating 1,2,3,4,5,5,4,3,2,1 (Muscarello statement, Exeter 1965)", "red lights flashing in sequence (Hunt statement, Exeter 1965)"]
+    not_to_be_confused_with: [flashing, pulsing]
+  - id: going_out_one_by_one
+    definition: Several lights in a group reported going out one at a time, each staying out, until none is left (no fixed repeating order, unlike sequential).
+    examples: ["a line of nine lights that appeared, hung in the sky and went out one after another (Phoenix, 22:00, 13 Mar 1997)"]
+    not_to_be_confused_with: [sequential, flashing]
+  - id: color_change
+    definition: Light reported as changing colour.
+    examples: ["red, then blue and white"]
+    not_to_be_confused_with: []
+  - id: beam
+    definition: A narrow shaft or ray of light reported projecting from the object (upward, sideways or down), as distinct from a general glow.
+    examples: ["thin electric blue spot light (Gill's notes, Boianai, 26 Jun 1959)", "three thin needle-like shafts of green light (Baniara, 27 Jun 1959)"]
+    not_to_be_confused_with: [glow, flashing]
+    definition: A projected beam of light, likened to a searchlight or headlight, thrown from the object onto the ground, the sky or the witnesses.
+    examples: ["they turned a light directly upon us (Hamilton statement, 1897)", "a searchlight of multiple colors (Everest, Kansas, 1897)"]
+    not_to_be_confused_with: [steady, flashing]
+  - id: lights_out_together
+    definition: All the lights of an object or group reported going dark at the same moment (for example when lit by a spotlight), as distinct from lights going out one after another.
+    examples: ["when they spotlighted the sUAS formation, the sUAS lights turned off (AFOSI summary, Wright-Patterson, 13 Dec 2024)", "UAS are turning lights off and flying past them (FAA SKYWATCH, 14 Dec 2024)"]
+    not_to_be_confused_with: [going_out_one_by_one, disappearing_reappearing_reported]
+  - id: glint
+    definition: A brief or intermittent bright sparkle, as of sunlight caught on a shiny surface, reported without a steady source of light; the source's words go in as_written.
+    examples: ["It looked like it was glinting in the trees (Ariel School pupil to the BBC, 19 Sep 1994, as transcribed by Wiser)", "something glittering quite strongly ... on the rocks (pupil to ZBC, 1994)"]
+    not_to_be_confused_with: [flashing, glow]

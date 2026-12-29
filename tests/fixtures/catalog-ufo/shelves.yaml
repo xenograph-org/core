@@ -1,0 +1,116 @@
+# A copy of the catalog's shelf list, for the toolkit's own test against the present records repository
+# (.github/workflows/test.yml). The catalog repository holds the real one.
+# The shelf list: every repository of the library. Written by hand (or by the stage 2 librarian commands); the
+# cards, the address index and catalog.json are generated from it with `library catalog build`.
+#
+# Each shelf:
+#   name     the repository name (lower case); unique in the library
+#   kind     stacks (records, kept whole per topic) | room (built pages of one topic, by years) |
+#            front (the front desk at the root address) | core (the toolkit) | catalog (this repository)
+#   topic    stacks and rooms: the topic they serve
+#   holds    what belongs there, as a rule
+#   rule     rooms only: {from, to} (inclusive years, or YYYY-MM) of the partition rule, or `shared` for the topic's
+#            hubs and undated records (one shared room per topic)
+#   limit    when the shelf must be split: files and mb (stacks), mb with an alarm_mb (rooms)
+#   status   planned (not created yet) | open | full (takes nothing new) | retired (kept for its old addresses)
+#   repository  where it is published, when it exists
+#
+# Sizes are not written here: they are measured on every build and kept in catalog.json.
+# Never reorder or delete room entries: a room's position is its code in the address index (where/). Add new
+# rooms at the end and retire old ones.
+card_shards: 256
+address_shards: 256
+shelves:
+  - name: ufo-records
+    kind: stacks
+    topic: ufo
+    holds: >-
+      Every UFO and UAP record of the archive, whole: reports, documents, people, analyses, context facts, links,
+      events, collections, claims, topics, sources and pictures, with their write-ups. Split only above 150,000 files
+      or 1 GB.
+    # The present public repository; the shelf keeps its name when the repository moves to the organization.
+    repository: https://github.com/connorhub-labs/Xenograph
+    data: data
+    limit: {files: 150000, mb: 1000}
+    status: open
+  - name: ufo-early
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began up to 1939, and of the records that follow them.
+    rule: {to: "1939"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1940s
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1940-1949, and of the records that follow them.
+    rule: {from: "1940", to: "1949"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1950-1953
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1950-1953, and of the records that follow them.
+    rule: {from: "1950", to: "1953"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1954-1959
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1954-1959, and of the records that follow them.
+    rule: {from: "1954", to: "1959"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1960-1965
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1960-1965, and of the records that follow them.
+    rule: {from: "1960", to: "1965"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1966-1969
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1966-1969, and of the records that follow them.
+    rule: {from: "1966", to: "1969"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-1970-1999
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began 1970-1999, and of the records that follow them.
+    rule: {from: "1970", to: "1999"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-2000s
+    kind: room
+    topic: ufo
+    holds: Pages of UFO events that began in 2000 or later, and of the records that follow them.
+    rule: {from: "2000"}
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: ufo-shared
+    kind: room
+    topic: ufo
+    holds: Pages of the UFO hubs (collections, claims, topics, sources) and of undated records.
+    rule: shared
+    limit: {mb: 1000, alarm_mb: 700}
+    status: planned
+  - name: xenograph-org.github.io
+    kind: front
+    holds: >-
+      The front desk at the root address: home, browse and search pages, the address index and the forwarding pages
+      at permanent addresses. No record pages.
+    repository: https://github.com/xenograph-org/xenograph-org.github.io
+    status: open
+  - name: core
+    kind: core
+    holds: >-
+      The toolkit every other repository pins: schema, vocabularies, validator, builders, split and catalog tools.
+    repository: https://github.com/xenograph-org/core
+    status: open
+  - name: catalog
+    kind: catalog
+    holds: This shelf list, the pins, the move log, one card per record and the address index.
+    repository: https://github.com/xenograph-org/catalog
+    status: open

@@ -1,0 +1,7 @@
+pins:
+- id: rpt-test-ghost-404
+  room: ghosts-shared
+  reason: 'test: no such record'
+- id: rpt-test-ghost-1
+  room: ghosts-attic
+  reason: 'test: no such room'

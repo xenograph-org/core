@@ -1,0 +1,21 @@
+# Suggested by partition.py suggest: date ranges of at most 140 MB now each.
+limit_mb: 700
+multi: own_date
+topics:
+  ufo:
+    data: data
+    shared: ufo-shared
+    parts:
+    - {name: ufo-1693-1950, to: '1950'}
+    - {name: ufo-1951-1952, from: '1951', to: 1952-07}
+    - {name: ufo-1952-1953, from: 1952-08, to: '1953'}
+    - {name: ufo-1954-1956, from: '1954', to: '1956'}
+    - {name: ufo-1957-1959, from: '1957', to: '1959'}
+    - {name: ufo-1960-1963, from: '1960', to: '1963'}
+    - {name: ufo-1964-1965, from: '1964', to: '1965'}
+    - {name: ufo-1966, from: '1966', to: '1966'}
+    - {name: ufo-1967-1968, from: '1967', to: '1968'}
+    - {name: ufo-1969-1977, from: '1969', to: '1977'}
+    - {name: ufo-1978-1998, from: '1978', to: '1998'}
+    - {name: ufo-1999-2021, from: '1999', to: '2021'}
+    - {name: ufo-2022-2026, from: '2022'}

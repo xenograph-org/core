@@ -1,0 +1,33 @@
+# Catalog check fixtures: the stacks each case is checked against (relative to this folder) and
+# the problem codes the check must give, no more and no fewer. Written by
+# tests/make_catalog_fixtures.py.
+good:
+  stacks: &id001
+    ghosts-records: ../../split/ghosts-data
+  expect: []
+duplicate-id:
+  stacks:
+    ghosts-records: ../../split/ghosts-data
+    ghosts-more: stacks-more
+  expect:
+  - duplicate-id
+card-without-record:
+  stacks: *id001
+  expect:
+  - card-without-record
+record-without-card:
+  stacks: *id001
+  expect:
+  - record-without-card
+shelf-over-limit:
+  stacks: *id001
+  expect:
+  - shelf-over-limit
+unknown-in-pin:
+  stacks: *id001
+  expect:
+  - unknown-in-pin
+unknown-in-log:
+  stacks: *id001
+  expect:
+  - unknown-in-log

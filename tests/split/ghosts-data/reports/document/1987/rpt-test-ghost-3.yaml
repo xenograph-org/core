@@ -1,0 +1,35 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: rpt-test-ghost-3
+record_type: report
+source: document
+source_ref:
+  document: doc-test-ghost-2
+  pages: invented
+category: surface
+observed:
+  start:
+    as_written: '1987-02-14'
+    value: '1987-02-14'
+    precision: day
+    status: known
+    origin: manual
+    note: Invented test record for the split trial. Nothing here happened and no source exists.
+location:
+  as_written: Old Mill, Testshire
+  precision: city
+  status: known
+  origin: manual
+  note: Invented test record for the split trial. Nothing here happened and no source exists.
+witnesses:
+  count:
+    value: 1
+    status: known
+    origin: manual
+  kind:
+  - not_stated
+summary: '[INVENTED TEST DATA] A cold area in one room was reported by a visitor.'
+privacy:
+  names_removed: true
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

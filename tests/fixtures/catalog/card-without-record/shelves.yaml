@@ -1,0 +1,37 @@
+# Test fixture (card-without-record); written by tests/make_catalog_fixtures.py.
+card_shards: 4
+address_shards: 4
+shelves:
+- name: ghosts-records
+  kind: stacks
+  topic: ghosts
+  data: .
+  holds: Invented ghost records for tests.
+  limit:
+    files: 1000
+    mb: 10
+  status: open
+- name: ghosts-1950s
+  kind: room
+  topic: ghosts
+  rule:
+    from: '1950'
+    to: '1959'
+  holds: Pages of ghost events of the 1950s.
+  limit:
+    mb: 10
+    alarm_mb: 7
+  status: planned
+- name: ghosts-shared
+  kind: room
+  topic: ghosts
+  rule: shared
+  holds: Pages of ghost hubs and undated records.
+  limit:
+    mb: 10
+    alarm_mb: 7
+  status: planned
+- name: catalog
+  kind: catalog
+  holds: The test catalog.
+  status: open

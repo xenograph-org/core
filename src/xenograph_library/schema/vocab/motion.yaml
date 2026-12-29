@@ -1,0 +1,152 @@
+# Motion terms: reported behaviour only. The _reported suffix keeps striking
+# behaviours attributed to the witness.
+vocab: motion
+terms:
+  - id: disappearing_reappearing_reported
+    definition: Witness reported the light or object going out of sight and reappearing, possibly elsewhere.
+    examples: ["reappeared in a different part of the swamp"]
+    not_to_be_confused_with: [flashing]
+  - id: landing_reported
+    definition: Witness or press reported the object coming down to or onto the ground.
+    examples: ["saw an object land (UPI, 21 Mar 1966)"]
+    not_to_be_confused_with: [descending]
+  - id: passing_over_observer_reported
+    definition: Witness reported the object passing over them or their vehicle.
+    examples: ["passed over his car"]
+    not_to_be_confused_with: [transit]
+  - id: formation
+    definition: Several objects reported in a fixed arrangement (line, group).
+    examples: ["four objects in a line"]
+    not_to_be_confused_with: [merging]
+  - id: joining_reported
+    definition: Further objects reported arriving to join one already in view.
+    examples: ["second object joins; two more within 45 min"]
+    not_to_be_confused_with: [merging, formation]
+  - id: transit
+    definition: Moved across the observer's view; speed not stated.
+    examples: ["crossing a highway"]
+    not_to_be_confused_with: [slow_steady, fast_steady]
+  - id: departure_reported
+    definition: Object reported leaving the area; speed not stated.
+    examples: ["four leave ~05:30"]
+    not_to_be_confused_with: [rapid_departure]
+  - id: rapid_departure
+    definition: Object reported leaving quickly.
+    examples: []
+    not_to_be_confused_with: [departure_reported]
+  - id: stationary
+    definition: Reported not moving.
+    examples: []
+    not_to_be_confused_with: [hovering]
+  - id: hovering
+    definition: Reported staying in place above the ground.
+    examples: []
+    not_to_be_confused_with: [stationary]
+  - id: descending
+    definition: Reported moving downward, without reaching the ground.
+    examples: []
+    not_to_be_confused_with: [landing_reported]
+  - id: ascending
+    definition: Reported moving upward.
+    examples: []
+    not_to_be_confused_with: []
+  - id: slow_steady
+    definition: Reported moving slowly in a constant direction.
+    examples: []
+    not_to_be_confused_with: [transit]
+  - id: fast_steady
+    definition: Reported moving fast in a constant direction.
+    examples: []
+    not_to_be_confused_with: [transit]
+  - id: merging
+    definition: Several objects reported coming together into one.
+    examples: []
+    not_to_be_confused_with: [joining_reported]
+  - id: erratic
+    definition: Reported changing direction repeatedly (zig-zagging, bobbing up, down and sideways).
+    examples: ["glowed off and on and zig-zagged (Detroit Free Press, 3 Apr 1966)"]
+    not_to_be_confused_with: [hovering]
+  - id: wobbling
+    definition: Reported tilting, rocking or yawing from side to side, or drifting like a falling leaf, while staying in roughly one area.
+    examples: ["acted at times like a floating leaf (Muscarello statement, Exeter 1965)", "yawed slightly from side to side (Union Leader, 6 Sep 1965)"]
+    not_to_be_confused_with: [erratic, hovering]
+  - id: splitting_reported
+    definition: Witness reported one object opening or dividing into several that went on separately.
+    examples: ["a disc open and divide into three pieces (Sesto Fiorentino caller, La Nazione 28 Oct 1954)"]
+    not_to_be_confused_with: [merging, joining_reported]
+  - id: pacing_reported
+    definition: Witness or radar operator reported the object keeping station with, or following, the observer's aircraft or vehicle for a time.
+    examples: ["the plane and the unidentified target flew side by side (Maccabee, Kaikoura 1978)", "appeared to track the aircraft (RNZAF report, Kaikoura 1978)"]
+    not_to_be_confused_with: [passing_over_observer_reported, formation]
+  - id: mirroring_reported
+    definition: Witness reported the object matching or answering the observer's own manoeuvres (turning or climbing as the observer turned or descended), as distinct from simply keeping station with the observer.
+    examples: ["began to mirror the pilots as they pursued it (Fravor, Washington Post, 18 Dec 2017)"]
+    not_to_be_confused_with: [pacing_reported, formation]
+  - id: rotating_reported
+    definition: Witness reported the object turning or spinning about its own axis while staying in place or moving.
+    examples: ["round and rotating 'pretty fast' (O'Hare ramp worker, NARCAP TR-10, 2007)", "looked like a rotating Frisbee (Chicago Tribune, 1 Jan 2007)"]
+    not_to_be_confused_with: [wobbling, erratic]
+  - id: tilting_reported
+    definition: Witness reported, or a photograph shows, the object tipping or banking (its axis leaning) while it moved, as distinct from spinning about its axis.
+    examples: ["seemed to be tipped up a little bit (Telephone-Register, 8 Jun 1950)", "it banked slightly just before it headed from sight (Oregonian, 10 Jun 1950)"]
+    not_to_be_confused_with: [rotating_reported, wobbling]
+  - id: approaching_reported
+    definition: Witness reported the object or figure moving toward them (gliding, floating, bouncing or walking), without reaching them.
+    examples: ["bounced and floated toward them (Kathleen May, UP, 15 Sep 1952)", "just seemed to be floating toward us (Washington Daily News, 19 Sep 1952)"]
+    not_to_be_confused_with: [pacing_reported, passing_over_observer_reported, transit]
+  - id: signal_response_reported
+    definition: Witness reported that the object, or figures on it, answered their own signals (waving, a torch, lights) with a matching or acknowledging movement; the witness's reading is kept in as_written.
+    examples: ["I stretched my arm above my head and waved. To our surprise the figure did the same (Gill, Boianai, 27 Jun 1959)"]
+    not_to_be_confused_with: [mirroring_reported, pacing_reported]
+  - id: crash_reported
+    definition: The source reports the object striking something or the ground and breaking up or being wrecked (the witness's or writer's words go in as_written).
+    examples: ["collided with the tower of Judge Proctor's windmill and went to pieces (Dallas Morning News, 19 Apr 1897)"]
+    not_to_be_confused_with: [landing_reported, descending]
+  - id: dispersing_reported
+    definition: Several objects reported arriving together and then spreading out to separate points, as distinct from one object dividing.
+    examples: ["the drones dispersed across sensitive locations on the base (Barksdale briefing via ABC News, 20 Mar 2026)"]
+    not_to_be_confused_with: [splitting_reported, formation]
+  - id: levitation_reported
+    definition: The source reports a person (or object) rising, or being held, above a bed, floor or other support with no visible means of lift, as witnesses or writers describe it; the wording (lifted, pulled up, raised) stays in as_written and no cause is implied.
+    examples: ["once her Tormentors pull'd her up to the Cieling of the Chamber (Cotton Mather on Margaret Rule, Boston 1693, printed by Calef 1700)", "lifted up from the Bed whereon she lay, so as to touch the Garret Floor (Thornton testimony, Calef 1700, p. 23)"]
+    not_to_be_confused_with: [ascending, hovering]
+  - id: water_entry_reported
+    definition: The source reports the object going down into a body of water and not coming back into view; whether it entered the water or passed out of sight behind the surface or horizon is the witness's or writer's reading, kept in as_written.
+    examples: ["observed descending into the water without destruction (Corbell's caption for USS Omaha, 15 Jul 2019)", "they saw it enter the water (Gallaudet, 13 Nov 2024)"]
+    not_to_be_confused_with: [descending, crash_reported, landing_reported]
+  - id: course_change_reported
+    definition: The source reports the object changing its heading or speed during the observation; whether it was steered or carried by wind is the source's reading, kept in as_written.
+    examples: ["The balloon has changed its course (Ryder, 3 Feb 2023)", "slowed down, sped up, maneuvered a little bit (Kirby, 13 Feb 2023)"]
+    not_to_be_confused_with: [erratic, transit]
+  - id: explosion_reported
+    definition: The source reports the object bursting or exploding in the air, often into burning or glowing pieces; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["vimos o disco explodir em chamas, saindo em milhares de pedaços (letter in Ibrahim Sued's column, O Globo, 14 Sep 1957)"]
+    not_to_be_confused_with: [crash_reported, splitting_reported]
+  - id: climbing_turn
+    definition: The source reports the object turning while climbing, as one movement; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["apparently made a climbing turn (AIIR MAFB-1, 28 Aug 1952)"]
+    not_to_be_confused_with: [ascending, course_change_reported]
+  - id: disintegration_reported
+    definition: The source reports the object coming apart or breaking up until it could no longer be seen; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["disappearance by disintegration (AIIR MAFB-1, 28 Aug 1952)"]
+    not_to_be_confused_with: [explosion_reported, splitting_reported, disappearing_reappearing_reported]
+  - id: loop_reported
+    definition: The source reports the object moving in a loop or closed curve, for example going up and coming back down along a looped path; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["went up vertical and came down again in a closed loop (Boston Globe copy, 23 Feb 1990)"]
+    not_to_be_confused_with: [course_change_reported, climbing_turn]
+  - id: swinging_reported
+    definition: The source reports the object swinging back and forth along an arc or line, like a pendulum; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["moved as a pendulum on a clock (three Washington Parish deputies' statement, Daily News, Bogalusa, 16 Oct 1973)"]
+    not_to_be_confused_with: [wobbling, erratic]
+  - id: tumbling
+    definition: The source reports the object turning end over end or spinning irregularly as it moved; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["a large object tumbling about once a second (Gemini 11 air-to-ground transcript, 1966)"]
+    not_to_be_confused_with: [rotating_reported, wobbling]
+  - id: reversal_reported
+    definition: The source reports the object turning back and travelling the opposite way along its path; the witness's or writer's words go in as_written and no cause is implied.
+    examples: ["reversed direction and disappeared rapidly to the west (AP, Daily News, Bogalusa, 16 Oct 1973)"]
+    not_to_be_confused_with: [course_change_reported, erratic]
+  - id: circling_other_reported
+    definition: The source reports one object travelling around another while the other held a course; the witness's words go in as_written and no cause is implied.
+    examples: ["one disc kept a constant course while the other circled it (Form 112, Washington, 6 Aug 1952)"]
+    not_to_be_confused_with: [pacing_reported, formation]

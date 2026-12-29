@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block body %}
+{% for name in site.home.sections %}{% include "partials/home_" ~ name ~ ".html" %}{% endfor %}
+{% endblock %}

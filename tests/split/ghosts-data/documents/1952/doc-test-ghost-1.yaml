@@ -1,0 +1,23 @@
+# INVENTED TEST DATA for the split trial; never copy into data/.
+id: doc-test-ghost-1
+record_type: document
+title: '[INVENTED TEST DATA] Parish newsletter about a figure on a staircase'
+title_status: descriptive
+kind: other
+summary: Invented test record for the split trial. Nothing here happened and no source exists.
+availability:
+  status: sought
+  checked_by: split trial
+  checked_on: '2026-12-26'
+  access: unknown
+  notes: Invented test record for the split trial. Nothing here happened and no source exists.
+date:
+  as_written: '1952'
+  value: '1952-01-01'
+  precision: year
+  status: known
+  origin: manual
+  note: Invented test record for the split trial. Nothing here happened and no source exists.
+record_meta:
+  created: '2026-12-26'
+  created_by: split trial (invented test data)

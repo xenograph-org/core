@@ -1,0 +1,22 @@
+# Recommended partition (docs/PLAN_split_repositories.md): year-aligned date ranges of at most ~260 MB published now,
+# quiet decades sharing a part, plus one shared part per topic for hubs and undated records.
+# A part is split by cutting its range; the index moves its records, permanent addresses stay.
+limit_mb: 700          # split a part before it passes this (GitHub Pages allows 1 GB per site)
+multi: own_date        # a record pulled into two parts goes by its own date
+topics:
+  ufo:
+    data: data
+    shared: ufo-shared
+    parts:
+      - {name: ufo-early, to: "1939"}
+      - {name: ufo-1940s, from: "1940", to: "1949"}
+      - {name: ufo-1950-1953, from: "1950", to: "1953"}
+      - {name: ufo-1954-1959, from: "1954", to: "1959"}
+      - {name: ufo-1960-1965, from: "1960", to: "1965"}
+      - {name: ufo-1966-1969, from: "1966", to: "1969"}
+      - {name: ufo-1970-1999, from: "1970", to: "1999"}
+      - {name: ufo-2000s, from: "2000"}
+  ghosts:
+    data: tests/split/ghosts-data     # invented test records only (trial); a real topic has its own repository
+    shared: ghosts                    # a small topic is one part until it grows
+    parts: []

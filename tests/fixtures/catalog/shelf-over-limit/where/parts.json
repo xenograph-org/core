@@ -1,0 +1,22 @@
+{
+ "index_version": 1,
+ "parts": [
+  {
+   "name": "ghosts-1950s",
+   "topic": "ghosts",
+   "base": "/ghosts-1950s/",
+   "status": "planned"
+  },
+  {
+   "name": "ghosts-shared",
+   "topic": "ghosts",
+   "base": "/ghosts-shared/",
+   "status": "planned"
+  }
+ ],
+ "shards": 4,
+ "hash": "fnv1a32 of the record file id, mod shards",
+ "where": "/api/v1/where/{shard}.json",
+ "record": "{base}api/v1/records/{file_id}.json",
+ "page": "{base}{section}/{slug}/"
+}

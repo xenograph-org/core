@@ -1,0 +1,42 @@
+vocab: sound
+terms:
+  - id: none_reported
+    definition: The source says no sound was heard (silent).
+    examples: ["silent glowing lights"]
+    not_to_be_confused_with: [not_stated]
+  - id: not_stated
+    definition: The source does not mention sound either way.
+    examples: []
+    not_to_be_confused_with: [none_reported]
+  - id: hum
+    definition: Continuous low tone.
+    examples: []
+    not_to_be_confused_with: [whine]
+  - id: whine
+    definition: Continuous high tone.
+    examples: []
+    not_to_be_confused_with: [hum]
+  - id: whistle
+    definition: A thin, high, breathy or piping sound that the source calls a whistle (sifflement).
+    examples: ["un léger bruit, une sorte de petit sifflement (Trans-en-Provence statement, 1981)"]
+    not_to_be_confused_with: [whine, hum]
+  - id: roar
+    definition: Loud broad-band noise.
+    examples: []
+    not_to_be_confused_with: []
+  - id: other
+    definition: A sound described in other terms; keep the wording in as_written.
+    examples: ["like a ricocheting bullet"]
+    not_to_be_confused_with: []
+  - id: hiss
+    definition: A soft, rushing or sizzling sound that the source calls a hiss or hissing.
+    examples: ["no explosion, only a semi-hissing sound (Kentucky New Era, 22 Aug 1955)"]
+    not_to_be_confused_with: [whistle, roar]
+  - id: bang
+    definition: A single sudden loud report, crack or thud that the source calls a bang, explosion or similar, without saying it came from the object.
+    examples: ["a terrific explosion just outside the Mission House (Gill, Boianai, 27 Jun 1959)", "a sharp metallic and loud bang on Mission House roof (Gill, 28 Jun 1959)"]
+    not_to_be_confused_with: [roar, other]
+  - id: voices_reported
+    definition: Witness reported hearing human-like voices, talking, laughter or singing coming from the object.
+    examples: ["heard voices issuing from it in midair (Silver State, 21 Nov 1896)", "They were jabbering together (Hamilton statement, 1897)"]
+    not_to_be_confused_with: [other, hum]
