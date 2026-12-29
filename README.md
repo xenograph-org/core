@@ -12,9 +12,9 @@ catalog decides where it leads.
 ## Install
 
 ```sh
-pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.1.0"
+pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.2.0"
 # with the site search index (Pagefind) and Parquet output:
-pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.1.0"
+pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.2.0"
 ```
 
 Python 3.10 or later. The version is pinned in `pyproject.toml` and `src/xenograph_library/__init__.py`; a data
@@ -43,6 +43,11 @@ is a repository (a folder with `data/` in it, which then also becomes the reposi
 | `library split build-trial`, `check-trial`, `serve` | the split trial's build, reader checks and local Pages server | `tools/split/*.py` |
 | `library catalog build` | writes the catalog's cards, address index and summary | new |
 | `library catalog check` | checks a catalog (with `--stacks`, against the records) | new |
+| `library build site --from-room DIR` | the front desk, from the rooms' records (`api/v1/records/`) | new |
+| `library add-shelf`, `move`, `split`, `merge`, `withdraw`, `merge-ids` | librarian operations: dry run by default, `--apply`, `--resume N`, `--undo N` | new |
+| `library checkout`, `inventory`, `edition` | an edition's shelves in one folder; stocktaking; a combined release | new |
+| `library reserve`, `release`, `wants` | reservations of cases before they are written; what the archive still needs | new |
+| `library assemble`, `check-room`, `check-library` | builds rooms, front desk and generated repositories; checks one room; checks every link and address | new |
 | `library version` | prints the version | new |
 
 Examples:
@@ -55,8 +60,10 @@ library catalog build --shelves catalog/shelves.yaml --stacks ufo-records=path/t
 library catalog check catalog --stacks ufo-records=path/to/ufo-records
 ```
 
-The librarian commands of stage 2 (add-shelf, move, split, merge, checkout, inventory, withdraw, merge-ids, edition)
-are specified in [docs/librarian.md](docs/librarian.md) and are not built: the program does not have them yet.
+The librarian commands (add-shelf, move, split, merge, checkout, inventory, withdraw, merge-ids, edition, reserve,
+release, wants) are described in [docs/librarian.md](docs/librarian.md): the safe order of a move, resume, undo, and
+the generated repositories (`api`, `data`, `records`). They work on local checkouts and never push: a step that needs
+a push or a deployment stops and says what to publish.
 
 ## What is in here
 
@@ -68,8 +75,9 @@ are specified in [docs/librarian.md](docs/librarian.md) and are not built: the p
 | `src/xenograph_library/site/` | the site builder, its templates, styles and scripts, the site checks, the room (split) build |
 | `src/xenograph_library/split/` | the partition rule and the trial's tools (rooms by topic and years: `parts.yaml`) |
 | `src/xenograph_library/catalog/` | catalog build and check |
+| `src/xenograph_library/librarian/` | the librarian commands, the front desk and generated repositories, the library checks |
 | `tests/` | unit tests and fixtures: bad records the validator must refuse, invented ghost records for a second topic, catalogs the check must refuse |
-| `docs/librarian.md` | the stage 2 commands: arguments, the safe order of a move, undo, resume |
+| `docs/librarian.md` | the librarian commands: arguments, the safe order of a move, undo, resume |
 
 The modules were moved from the archive repository as they were. Each still runs as a script with its own options;
 the `library` command runs it, and the data repository comes from `--repo` (environment variable `XENO_DATA_REPO`).
@@ -85,6 +93,10 @@ pip install -e .
 python -m unittest discover -s tests
 python tests/test_reader.py
 ```
+
+`tests/rehearsal.py` runs the librarian's rehearsal on copies of two rooms of the records repository and the ghost
+fixtures (moves, stops and resumes, undo, split and merge, withdraw, merge-ids, inventory); it needs a checkout of the
+records repository and of the catalog and takes about an hour.
 
 `.github/workflows/test.yml` runs the cheap checks first (unit tests and fixtures), then the toolkit against the
 present public records repository.

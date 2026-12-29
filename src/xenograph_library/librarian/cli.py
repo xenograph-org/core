@@ -26,7 +26,7 @@ COMMANDS = {
 }
 
 
-def _common(ap, sites=True, ops=True):
+def _common(ap, sites=True, ops=True, steps=True):
     ap.add_argument("--catalog", required=True, help="the catalog checkout")
     ap.add_argument("--stacks", action="append", default=[], metavar="NAME=PATH", help="a stacks checkout (repeat)")
     if sites:
@@ -39,10 +39,13 @@ def _common(ap, sites=True, ops=True):
         g = ap.add_mutually_exclusive_group()
         g.add_argument("--apply", action="store_true", help="act (default: print the plan only)")
         g.add_argument("--dry-run", action="store_true", help="print the plan and the log lines (the default)")
-        ap.add_argument("--resume", type=int, metavar="N", help="continue operation N")
+    if ops and steps:
+        if steps is True:
+            ap.add_argument("--resume", type=int, metavar="N", help="continue operation N")
         ap.add_argument("--undo", type=int, metavar="N", help="undo operation N")
-        ap.add_argument("--until", choices=("copied", "published", "flipped", "forwarded"),
-                        help="stop after this step (it is logged; go on later with --resume)")
+        if steps is True:
+            ap.add_argument("--until", choices=("copied", "published", "flipped", "forwarded"),
+                            help="stop after this step (it is logged; go on later with --resume)")
 
 
 def _lib(a):
@@ -207,7 +210,7 @@ def cmd_checkout(argv):
 def cmd_inventory(argv):
     from xenograph_library.librarian import inventory
     ap = argparse.ArgumentParser(prog="library inventory", description=COMMANDS["inventory"])
-    _common(ap)
+    _common(ap, steps=False)
     ap.add_argument("--rooms", action="append", default=[], metavar="NAME=DIR|URL",
                     help="a room's published site or local build (default: every room folder in --sites)")
     ap.add_argument("--json", help="write the report here")
@@ -219,7 +222,7 @@ def cmd_inventory(argv):
 def cmd_edition(argv):
     from xenograph_library.librarian import editions
     ap = argparse.ArgumentParser(prog="library edition", description=COMMANDS["edition"])
-    _common(ap)
+    _common(ap, sites=False, steps="undo")
     ap.add_argument("--name")
     a = ap.parse_args(argv)
     lib = _lib(a)
@@ -240,7 +243,7 @@ def _res_args(ap):
 def cmd_reserve(argv):
     from xenograph_library.librarian import desk
     ap = argparse.ArgumentParser(prog="library reserve", description=COMMANDS["reserve"])
-    _common(ap, sites=False)
+    _common(ap, sites=False, steps=False)
     _res_args(ap)
     ap.add_argument("--days", type=int, default=desk.RES_DAYS, help=f"expires after (default {desk.RES_DAYS})")
     ap.add_argument("--note")
@@ -252,7 +255,7 @@ def cmd_reserve(argv):
 def cmd_release(argv):
     from xenograph_library.librarian import desk
     ap = argparse.ArgumentParser(prog="library release", description=COMMANDS["release"])
-    _common(ap, sites=False)
+    _common(ap, sites=False, steps=False)
     _res_args(ap)
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
@@ -264,7 +267,7 @@ def cmd_wants(argv):
     ap = argparse.ArgumentParser(prog="library wants", description=COMMANDS["wants"])
     sub = ap.add_subparsers(dest="what", required=True)
     p = sub.add_parser("add")
-    _common(p, sites=False)
+    _common(p, sites=False, steps=False)
     p.add_argument("--kind", required=True, choices=desk.WANT_KINDS)
     p.add_argument("--title", required=True)
     p.add_argument("--about", help="record IDs it concerns (A,B)")
@@ -275,7 +278,7 @@ def cmd_wants(argv):
     p.add_argument("--status", default="open", choices=("open", "closed", "all"))
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("close")
-    _common(p, sites=False)
+    _common(p, sites=False, steps=False)
     p.add_argument("id")
     p.add_argument("--note")
     a = ap.parse_args(argv)

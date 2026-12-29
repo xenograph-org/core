@@ -137,7 +137,7 @@ def log(*a):
 def make_clean(archive, catalog_in, out):
     base = os.path.join(out, "clean")
     if os.path.isdir(base):
-        shutil.rmtree(base)
+        shutil.rmtree(base, onerror=_force)
     stacks = os.path.join(base, "stacks", "ufo-records")
     ghosts = os.path.join(base, "stacks", "ghost-records")
     cat = os.path.join(base, "catalog")

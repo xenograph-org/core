@@ -119,10 +119,11 @@ class Split:
 
     def relinks(self, path):
         """Whether a written file is relinked: not in a library's generated paths (/api/, /data/ ...), whose files
-        carry permanent addresses. (On a library's front desk relink() changes only hosted pictures.)"""
+        carry permanent addresses. (On a library's front desk relink() changes only hosted pictures.) The `records`
+        repository holds only forwarding pages; a room's own /records/<id>/ pages are room pages and are relinked."""
         if not self.library:
             return True
-        return not any(path.startswith(b) for b in self.generated.values())
+        return not any(path.startswith(b) for n, b in self.generated.items() if n != "records")
 
     def room_url(self, rid, path):
         """The address of a record's page in its room (path: its permanent address, root-relative)."""

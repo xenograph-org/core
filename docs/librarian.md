@@ -1,9 +1,8 @@
-# Librarian commands (stage 2): the interface
+# Librarian commands (stage 2)
 
-Status: **specification only.** None of these commands is built yet, and none of them is part of the `library`
-program: `library move ...` answers "unknown command". This document fixes their arguments, their safe order, how each
-is undone and how a half-finished operation is picked up again, so the code can be written against it. What exists
-today is `library catalog build` and `library catalog check` (see the catalog's README for the formats).
+Status: **built** (toolkit 0.2.0). This document gives each command's arguments, the safe order, how an operation is
+undone and how a half-finished one is picked up again. Where the built commands differ from the first specification,
+the section says so under "Differences from the first specification" at the end.
 
 ## Rules every command keeps
 
@@ -13,177 +12,236 @@ today is `library catalog build` and `library catalog check` (see the catalog's 
 2. **One ID, once, in the whole library.** A withdrawn or merged ID keeps its card and is never given to a new record.
 3. **Cards are generated.** No command edits a card. Commands change the records, `shelves.yaml`, `pins.yaml` and the
    log, then run `library catalog build`; `library catalog check` must give 0 problems before anything is published.
-4. **Stacks and rooms are treated alike.** A split, merge or move takes a shelf of either kind and runs the same steps;
-   only what "copy", "publish" and "forwarder" mean differs (table below).
-5. **Links between topics use permanent addresses**, so moving one topic's records never makes another topic's
-   pages stale.
-6. **Nothing is published by the command itself.** A step that needs a push or a deployment stops and prints what to
-   publish; the next run confirms it and goes on.
+4. **Links between topics use permanent addresses**, so moving one topic's records never makes another topic's
+   pages stale. A room links its own records inside the room and every other record by its permanent address; the
+   front desk links permanent addresses only.
+5. **Nothing is published by the command itself.** Commands work on local checkouts and never push. A step that needs
+   a push or a deployment stops (exit code 3), prints what to publish and writes it to `<work>/op-<n>/waiting.json`
+   (`publish`: site name to staged folder; `remove`: sites to take down); `--resume N --apply` confirms it and goes on.
+6. **Dry run by default.** Every command prints its plan and the log lines it would write; `--apply` acts.
+7. **One operation at a time.** A new operation is refused while another is not `done` or `undone`.
+
+Exit codes: 0 done, 1 problems found, 2 refused or failed, 3 stopped until something is published.
+
+Common options: `--catalog DIR` (the catalog checkout), `--stacks NAME=PATH` for each stacks checkout,
+`--sites DIR|URL` (the published sites: a folder holding `front/` and one folder per room or generated repository,
+or the published address), `--work DIR` (staged builds; default `library-work` beside the catalog), `--search` (build
+rooms with their search index), `--apply`, `--resume N`, `--undo N`, `--until STATE` (stop after that step; it is
+logged; go on with `--resume`). `XENO_LIBRARY_DATE=YYYY-MM-DD` fixes the date written in log lines (for rehearsals).
 
 | | stacks shelf | room shelf |
 |---|---|---|
-| copy | the record files (and their write-ups and hosted media) are committed to the target repository, on a branch | the target room is built with the records (`library build site --split-index <catalog>/where --part <room>`) |
-| check | `library validate` on the target (with `--known-ids` from the catalog for other shelves' IDs) | the site checks on the target build; every moved page present |
-| publish | the branch is merged on the target's `main` | the target room's Pages deployment |
-| confirm | the target's `main` holds the files at the logged commit | every moved page answers 200 at the room's address (sampled: all hubs and events, 200 others) |
-| forwarder | a line per record in the old repository's `MOVED.md` (record ID, new repository and path); raw file links cannot redirect | the 404 lookup through `where/`, plus a forwarding page for hubs and events at the old room address |
-| remove | the files are deleted from the old repository | the old room is rebuilt without them (or retired) |
+| copy | the change is committed on a branch `library/op-<n>` in a worktree of the stacks checkout | the receiving room is built from the proposed catalog |
+| check | `library validate` on the branch, with the catalog's other IDs (and `--known-ids` files) as known IDs | `library check-room` on the build; every moved page present |
+| publish | the branch is merged into the checkout's branch | the room's Pages deployment |
+| confirm | the checkout's branch holds the branch's commit | every moved page answers at the room's address |
+| forwarder | a line per record in the old repository's `MOVED.md`; raw file links cannot redirect | a forwarding page at each old room address (all moved records, not only hubs) |
+| remove | the files are deleted from the old repository | the old room is rebuilt without them |
+
+## Shelves of kind `generated`
+
+Besides `stacks`, `room`, `front` and `catalog`, `shelves.yaml` knows `generated`: a repository built from the
+others, served as a project site under the library's address.
+
+```yaml
+- {name: api, kind: generated, status: open, serves: /api/, from: rooms, holds: "...", limit: {mb: 1000, alarm_mb: 700}}
+```
+
+- `serves` must be `/<name>/`; `from` is `rooms` (built from the rooms' records) or `catalog`.
+- A room or generated shelf may not be named like a folder of the front desk (`events`, `search`, `browse` ...):
+  a project site and an organization-site folder of the same name collide. `library catalog check` refuses it.
+- `catalog.json` gives each generated shelf an estimated size (`api` about 4,500 bytes per live card, `data` about
+  3,050, `records` about 760); `library inventory` measures the real one and warns above `alarm_mb`.
+- When a generated shelf is open, `where/parts.json` names it (`"generated"`) and gives the record address
+  (`/api/v1/records/{file_id}.json`); rooms then leave `/api/` and `/data/` links as they are.
+
+The three generated repositories: `api` (the front desk's `/api/`, each room's `api/v1/records/`, the catalog's
+`where/` as `v1/where/`), `data` (the JSON under `/data/` from the front desk and the rooms) and `records` (a forwarding
+page at `/records/<id>/` for every live record that has no page of its own on the front desk, the notice page of
+withdrawn records, the forwarders of merged ones, and the `/records/` index).
 
 ## The log
 
 `log.jsonl` in the catalog is append-only. Each line is one step:
 
 ```json
-{"n": 12, "date": "2027-02-03", "op": "move", "ids": ["doc-x", "rpt-y"], "from": "ufo-1940s", "to": "ufo-shared", "state": "started", "by_rule": null}
-{"n": 13, "ref": 12, "date": "2027-02-03", "state": "copied", "commit": "<target commit>"}
-{"n": 14, "ref": 12, "date": "2027-02-04", "state": "published", "url": "<where it is live>"}
-{"n": 15, "ref": 12, "date": "2027-02-04", "state": "flipped", "catalog_commit": "<catalog commit>"}
+{"n": 12, "date": "2027-02-03", "op": "move", "ids": ["doc-x", "rpt-y"], "from": "ufo-1940s", "to": "ufo-shared", "state": "started"}
+{"n": 13, "ref": 12, "date": "2027-02-03", "state": "copied", "moving": {"doc-x": "ufo-shared"}, "build": {"ufo-shared": "<tree digest>"}}
+{"n": 14, "ref": 12, "date": "2027-02-04", "state": "published", "url": {"ufo-shared": "<room address>"}}
+{"n": 15, "ref": 12, "date": "2027-02-04", "state": "flipped"}
 {"n": 16, "ref": 12, "date": "2027-02-04", "state": "forwarded"}
-{"n": 17, "ref": 12, "date": "2027-02-05", "state": "done", "removed_commit": "<old shelf commit>"}
+{"n": 17, "ref": 12, "date": "2027-02-05", "state": "done"}
 ```
 
 - `n` increases by one per line. A step line has `ref` = the `n` of the operation's first line and adds only what the
   step learned; the operation's state is that of its latest line.
-- States, in order: `started`, `copied`, `published`, `flipped`, `forwarded`, `done`; or `undone`.
-- An operation affects the cards only when it is `done` (earlier locations) or, for withdraw and merge-ids, when it
-  is `done` (the card's status). `library catalog check` refuses a step whose `ref` names no operation, IDs without a
-  card and shelves not in `shelves.yaml`.
+- States, in order: `started`, `copied`, `published`, `flipped`, `forwarded`, `done`; or `undoing` (one line when an
+  undo starts, with `reached`, then one per undo step with `step`) and `undone`.
+- A move, split or merge affects the cards from `flipped` on (the card names the new shelf; the old one is in
+  `earlier`). A withdraw or merge-ids ends the card (status `withdrawn` / `merged`) from `flipped` on.
+- The flip's log line and the edited `shelves.yaml` / `pins.yaml` are committed to the catalog together.
 
-## The safe order of a move
+## The safe order
 
-Every command that moves records (move, split, merge, and the record side of add-shelf) runs these steps, each one
-logged before the next starts:
+Every command that moves records runs these steps, each one logged before the next starts:
 
-1. **Copy and check** (`copied`). Copy the records to the target shelf; check the target (validate or site checks).
-   The old copy stays live and the address still leads to it.
-2. **Publish and confirm** (`published`). The target is published (a merge or a deployment); the next run confirms that every moved
-   record is there (table above). Until then nothing points at the target.
-3. **Flip the card and the permanent address** (`flipped`). Update `shelves.yaml` / `pins.yaml` if the rule changed,
-   run `library catalog build` and `library catalog check` (0 problems), publish the catalog and the front desk's
-   address index. From now on the permanent address leads to the target.
-4. **Leave a forwarder** (`forwarded`). The old location forwards (table above), so old links and bookmarks still
-   arrive.
-5. **Remove the old copy and log it** (`done`). Delete the records from the old shelf, publish that, and write the
-   `done` line with the commit. The cards now carry the old shelf in `earlier`.
+1. **Copy and check** (`copied`). Build or commit the records at the target; check it. The old copy stays live and
+   the address still leads to it.
+2. **Publish and confirm** (`published`). Stop until the target is published; the next run confirms that every
+   moved record is there. Until then nothing points at the target.
+3. **Flip** (`flipped`). Edit `shelves.yaml` / `pins.yaml`, write the log line, rebuild the cards and check them
+   (0 problems), commit the catalog.
+4. **Publish the address index and leave forwarders** (`forwarded`). Rebuild the front desk and the generated
+   repositories from the new catalog and stop until they are published: from now on the permanent address leads to
+   the target. Then rebuild the room(s) the records left, with a forwarding page at each old address, and stop
+   until that is published. For rooms, the forwarders and the removal of the old pages are one build.
+5. **Confirm and log** (`done`). Confirm the old pages are gone and the forwarders answer; log `done`; rebuild the
+   catalog.
 
-At every step both copies are complete, so a reader always reaches a full page: before step 3 at the old place,
-after it at the new one.
+At every step a reader reaches a full page at every permanent address: before the front desk is republished at the
+old place, after it at the new one; the old room keeps its pages until the forwarders replace them.
 
 ## Picking up a half-finished operation
 
-Any librarian command first reads the log. If an operation is not `done` or `undone`, the command refuses to start a
-new one and says which is open. `library <op> --resume <n>` continues operation `n`: it checks the postcondition of the
-last logged step (for `copied`: the target commit holds the records and passes its check; for `published`: the
-records answer at the target; for `flipped`: the catalog's `where/` leads to the target; for `forwarded`: the
-forwarders answer) and runs the next step. If the postcondition no longer holds (the target was reverted), it
-stops and says so; nothing is repeated blindly. Each step is idempotent: running it twice gives the same state.
+`library <op> --resume <n> --apply` checks the postcondition of the last logged step (for `copied`: the staged build
+is still there; for stacks, the branch still holds the logged commit; for `published`: the pages answer at the target; for `flipped`: the cards lead
+to the target) and runs the next step. If the postcondition no longer holds, it stops and says so; nothing is
+repeated blindly. Each step is idempotent.
 
 ## Undoing
 
-`library <op> --undo <n>` walks back from the operation's latest state and logs `undone`:
+`library <op> --undo <n> --apply` walks back from the reached state, logging each undo step:
 
-| reached | undo |
+| reached | undo steps |
 |---|---|
-| `started`, `copied` | delete the target branch or build; nothing was published |
-| `published` | unpublish or leave the target copy unused; the address still leads to the old copy |
-| `flipped`, `forwarded` | restore `shelves.yaml` / `pins.yaml`, rebuild and publish the catalog (the address leads back), drop the forwarders, then remove the target copy |
-| `done` | not undone in place: run the inverse operation (a move back, a merge for a split) as a new operation, so the history stays readable |
+| `started`, `copied` | drop the staged builds or the branch (`work-removed`); nothing was published |
+| `published` | republish the receiving rooms as they were (`targets-restored`), drop the work |
+| `flipped`, `forwarded` | restore the source rooms (`sources-restored`), restore `shelves.yaml` / `pins.yaml` and rebuild the cards, front desk and generated repositories (`catalog-restored`), restore the targets, drop the work |
+| `done` | not undone in place: run the inverse operation (a move back, a merge for a split) as a new operation. Withdraw, merge-ids, add-shelf and edition are the exceptions: they are undone in place |
+
+Stacks undos revert on a branch `library/op-<n>-undo` (merged like any other change); nothing in the history is
+rewritten. The end state after an undo is the same, byte for byte, as never having started.
 
 ## Commands
 
-All commands take `--catalog DIR` (the catalog checkout), `--stacks NAME=PATH` for each stacks shelf they touch, and
-`--dry-run` (print the plan and the log lines it would write; the default when `--apply` is not given).
-
 ### add-shelf
 
-`library add-shelf --catalog DIR --name NAME --kind stacks|room|front --topic TOPIC --holds TEXT
-[--rule FROM:TO | --rule shared] [--limit-mb N] [--limit-files N] [--alarm-mb N] [--base PATH]`
+`library add-shelf --name NAME --kind stacks|room|front|generated --topic TOPIC --holds TEXT [--rule FROM:TO |
+--rule shared] [--limit-mb N] [--limit-files N] [--alarm-mb N] [--base PATH] [--from rooms|catalog]`
 
 Adds a shelf with status `planned` to the end of `shelves.yaml` (room codes in `where/` are positions: never insert or
-reorder). Refuses a name used before (in `shelves.yaml` or in the log). Then, when the repository exists and is
-published: `--open NAME` sets status `open`. A new room whose rule takes records from other rooms is followed by a
-`split` (the records move by the safe order above). Undo: remove the entry while it is `planned`; once `open`, retire
-it (status `retired`, kept for its old addresses).
+reorder). Refuses a name used before (in `shelves.yaml` or in the log), a name of a front-desk folder, and a new room
+whose rule would take records that other rooms hold (use `split`). `library add-shelf --open NAME` sets a planned
+shelf `open` once its repository exists and is published. Undo: removes the entry while it is `planned`.
 
 ### move
 
-`library move --catalog DIR (--ids ID[,ID...] | --ids-from FILE) --to SHELF [--pin]`
+`library move (--ids ID[,ID...] | --ids-from FILE) --to SHELF [--pin --reason TEXT] [--known-ids FILE]`
 
-Moves records to another shelf of the same kind and topic. A move between rooms needs `--pin` (it becomes a pin in
-`pins.yaml`, because the rule would put the records back); a move between stacks shelves changes where the files
-live. Logged with `ids`, `from`, `to`. Undo: the table above; after `done`, a move back.
+Moves records to another shelf of the same kind and topic. Between rooms it needs `--pin` (a pin in `pins.yaml`,
+because the rule would put the records back). Between stacks shelves the files move (with their write-ups and hosted
+pictures): the target gets them on a branch, and at `done` the source loses them and gains `MOVED.md` lines.
 
 ### split
 
-`library split --catalog DIR --shelf NAME --into NEW1[,NEW2...] (--at YYYY[-MM] | --rule-file FILE)`
+`library split --shelf ROOM --into NEW1,NEW2 --at YYYY[-MM]`
 
-Splits one shelf into two or more. Rooms are cut by date (`--at 1947` gives `..-1946` and `1947-..`). Stacks are
-split by a rule over the records (`--rule-file`: a topic, a date range or a list of record folders); the same rule
-format is accepted for rooms. The new shelves are added (`add-shelf`), the old one becomes `retired` at `done`. Logged
-with `from` = the old shelf and `into` = the new ones; the build gives every card in the new shelves the old one in
-`earlier`. Only needed above the limits in `shelves.yaml` (rooms 1,000 MB, alarm at 700 MB; stacks 150,000 files or
-1 GB).
+Splits a room in two at a date: NEW1 takes the years before `--at`, NEW2 the rest. The new rooms are added, the old
+one becomes `retired` at the flip, and every card gets the old room in `earlier`. Needed only above the room limits
+in `shelves.yaml` (1,000 MB, alarm at 700 MB).
 
 ### merge
 
-`library merge --catalog DIR --shelves A,B[,...] --into NAME`
+`library merge --shelves A,B[,...] --into NAME`
 
-The inverse of split: several shelves of one kind and topic become one (a new shelf, or one of them). The sources are
-retired at `done`. Logged with `from` = the list and `into`. Undo: after `done`, a split.
+The inverse of split for rooms: the rooms become one (a new room, one of them, or a retired room of the topic). The
+sources are retired at the flip.
 
 ### checkout
 
-`library checkout --catalog DIR [--edition NAME] [--shelves A,B] --out DIR`
+`library checkout [--edition NAME] [--shelves A,B] --out DIR`
 
-Gets the shelves an edition (or the current catalog) names, at the commits it records, into one working folder:
-core at its pinned version, the stacks checkouts, the catalog. Read-only: it writes no log line and moves nothing; it
-gives everything needed to build or check one topic. Undo: delete the folder.
+Gets the stacks an edition (or the current catalog) names, at the commits it records, into one folder, with the
+catalog at the edition's tag. Read-only: it writes no log line.
 
 ### inventory
 
-`library inventory --catalog DIR [--stacks NAME=PATH ...] [--rooms URL|DIR ...] [--json OUT]`
+`library inventory [--rooms NAME=DIR|URL ...] [--json OUT]`
 
-Stocktaking: compares the cards with what is on every shelf. Stacks: `catalog check --stacks`. Rooms (published sites
-or local builds): every live card's page exists in its room, no room holds a page of a record it does not own, sizes
-against the limits (the measured size replaces the estimate in `catalog.json` when given with `--room-sizes`). Writes
-a report and an `inventory` log line with the counts; changes nothing else.
+Stocktaking: compares the cards with every shelf. Catalog and stacks: `catalog check --stacks` (a card that differs
+from what the records give is found). Rooms (local builds, or a sample of a published room): every live card's page
+exists in its room, no room holds a full page of a record it does not own, sizes against the limits. Generated
+repositories: within their limits, and `records` has a page at every permanent address under `/records/` that needs
+one. With `--apply` it writes an `inventory` log line with the counts; it changes nothing else.
 
 ### withdraw
 
-`library withdraw --catalog DIR --ids ID[,ID...] --reason TEXT`
+`library withdraw --ids ID[,ID...] --reason TEXT [--privacy | --title TEXT] [--known-ids FILE]`
 
-Takes a record out of the library (a privacy or legal request, a record entered by mistake). Steps: remove the
-record from its stacks shelf (and every reference to it, or the validator refuses the stacks), rebuild the room
-without its page, then log `done` with `cards: {id: {type, title}}` so the card stays with status `withdrawn` and the
-ID stays reserved. The permanent address shows a short notice page ("this record was withdrawn"), never the old
-content. A withdrawal for privacy keeps the card's title generic (`cards.<id>.title` is written by the command, not
-copied from the record). Undo: restore the record from history and log `undone`; the card is live again with the same
-ID.
+Takes records out of the library (a privacy or legal request, a record entered by mistake). The records and every
+reference to them are removed from the stacks on a branch (the validator must pass), the rooms are rebuilt without
+their pages, and the card stays with status `withdrawn`; the ID stays reserved. The permanent address shows a short
+notice, never the old content. `--privacy` gives the card a generic title; `--title` sets it. Undo (also after
+`done`): reverts the stacks change and rebuilds; the card is live again with the same ID.
 
 ### merge-ids
 
-`library merge-ids --catalog DIR --keep ID --drop ID[,ID...] --reason TEXT`
+`library merge-ids --keep ID --drop ID[,ID...] --reason TEXT [--known-ids FILE]`
 
-Two records turn out to be the same thing. The kept record takes over what the dropped ones said (as a normal record
-edit, reviewed); every reference to a dropped ID is rewritten to the kept one; the dropped records are removed. Logged
-`done` with `into` = the kept ID: each dropped card gets status `merged` and `merged_into`, and its permanent address
-forwards to the kept record. Undo: restore the dropped records and references from history, log `undone`.
+Two records turn out to be the same thing. Every reference to a dropped ID is rewritten to the kept one and the
+dropped records are removed (one stacks commit, validated). Each dropped card gets status `merged` and
+`merged_into`; its permanent address forwards to the kept record. What the dropped record said that the kept one
+does not is a normal, reviewed record edit before the merge. Undo (also after `done`): reverts the commit.
 
 ### edition
 
-`library edition --catalog DIR --name NAME`
+`library edition --name NAME`
 
-A combined release of the library: writes `editions/<NAME>.json` in the catalog with the core version, each shelf's
-commit or tag (stacks and rooms) and the catalog commit, and tags the catalog `NAME`. Citations
-`xenograph:<id>@<release>` keep working: old citations name a tag of the UFO stacks repository (its tags stay with
-it); new ones may name a topic's own tag or an edition. Refused while an operation is open. Undo: delete the tag and
-the file before they are published; a published edition is permanent.
+A combined release: writes `editions/<NAME>.json` (the core version, each stacks shelf's commit, the catalog commit)
+and tags the catalog `NAME` locally. Refused while an operation is open. Undo: deletes the tag and the file; once
+published, an edition is permanent.
 
-## What stage 2 needs from stage 1
+### reserve, release
 
-- `library catalog build` and `library catalog check` (with `--stacks`) as they are; the formats in the catalog
-  README (format 1).
-- `site/split.py` reading the catalog's `where/` folder as the build index, so a room is built from the catalog
-  (`library build site --split-index <catalog>/where --part <room>`).
-- Per-part `check_site` and the cross-part link check (`library split check-trial` is the start of one).
-- The front desk built from part summaries (planned in the trial's plan, section 4.4; not built yet).
+`library reserve (--id ID | --date YYYY-MM-DD --place TEXT) --holder LABEL [--days N] [--note TEXT]`,
+`library release ... --holder LABEL [--force]`
+
+Before a case is written up, it is reserved so two contributors do not write the same one: a file
+`reservations/<key>.json` in the catalog (`key`, `holder`, `since`, `expires`; 14 days by default). The holder is a
+neutral label (a branch or work item), never a person's name. Reserving commits the file; two reservations of the
+same case made at the same time both add the same new file, so the second push is refused by the remote and its
+rebase stops on the conflict. `library catalog check` reports expired reservations and two of the same case.
+
+### wants
+
+`library wants add --kind pages|source|case|check|other --title TEXT [--about ID,ID] [--note TEXT]`,
+`library wants list [--kind K] [--status open|closed|all] [--json]`, `library wants close WANT-ID [--note TEXT]`
+
+What the archive still needs: one file per want, `wants/want-<slug>.json`. `catalog check` checks their form and that `about`
+names cards.
+
+### assemble, check-room, check-library
+
+- `library assemble --out DIR [--rooms A,B]` builds the rooms, the front desk and the generated repositories from the
+  catalog into a folder of sites (what each repository publishes). Not an operation: no log line.
+- `library check-room --room NAME --site DIR` checks one room's build: the site's one-page checks, the pages the
+  catalog gives the room (all present, no strays) and every link from it across the library.
+- `library check-library --sites DIR` checks every link in every site (rooms, front desk, generated repositories) and
+  that every permanent address of every card reaches a full page (or the withdrawn notice, or the merged forwarder).
+
+The front desk is built from the rooms' records: `library build site --from-room DIR` (repeatable) reads each room's
+`api/v1/records/`, so no stacks checkout of the records is needed (a checkout still gives `AGENTS.md`, `SOURCING.md`,
+`VERSION`, `README.md` and the docs).
+
+## Differences from the first specification
+
+- Cards change at `flipped`, not at `done`; a withdrawn or merged card ends at the flip, so the address and the card
+  agree from that moment.
+- For rooms, steps 4 and 5 publish one build of the old room (forwarders in place of the moved pages): a second
+  deployment would only remove what the first replaced.
+- Every moved record gets a forwarding page in its old room, not only hubs and events: room pages are static, and a
+  404 lookup would need the old room to know the new one anyway.
+- Split and merge are built for rooms only. A stacks shelf can give records to another with `move` (a list of IDs,
+  one source shelf at a time); a rule-based stacks split is not built.
+- The undo walk is logged step by step (`undoing`), so an undo that stops can be resumed too.
+- `generated` shelves, reservations, wants, `assemble`, `check-room` and `check-library` are new.
