@@ -71,6 +71,8 @@ def site_file(name):
 # site/site_config.yaml; templates read it as `site`.
 with open(site_file("site_config.yaml"), encoding="utf-8") as _f:
     CFG = yaml.safe_load(_f)
+with open(os.path.join(HERE, "site_config.yaml"), encoding="utf-8") as _f:      # the menu and footer name pages this toolkit
+    CFG.update({k: v for k, v in yaml.safe_load(_f).items() if k in ("nav", "footer")})      # writes, so they are always its own
 # How the collections are arranged for readers (sections, countries, plain names).
 with open(site_file("collections.yaml"), encoding="utf-8") as _f:
     COLS = yaml.safe_load(_f)
