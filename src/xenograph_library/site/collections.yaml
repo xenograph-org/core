@@ -104,3 +104,13 @@ collections:
     country: United Kingdom
     name: Flying Saucer Review
     about: "A private British magazine about UFOs, published from 1955. Its articles are their writers' own accounts and opinions."
+  col-apro-bulletin:
+    group: magazines
+    country: United States
+    name: APRO Bulletin
+    about: "The magazine of a private American UFO group, published from 1952 to 1987. Its articles are their writers' own accounts and opinions."
+  col-mufon-ufo-journal:
+    group: magazines
+    country: United States
+    name: MUFON UFO Journal
+    about: "The magazine of a private American UFO group, published since 1967 and first called Skylook. Its articles are their writers' own accounts and opinions."

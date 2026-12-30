@@ -211,7 +211,7 @@ class Program(unittest.TestCase):
 
     def test_version(self):
         self.assertEqual(cli.main(["version"]), 0)
-        self.assertEqual(xenograph_library.__version__, "0.2.7")
+        self.assertEqual(xenograph_library.__version__, "0.2.8")
 
 
 if __name__ == "__main__":
