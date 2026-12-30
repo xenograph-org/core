@@ -61,7 +61,7 @@ REPO = os.path.abspath(os.environ.get("XENO_DATA_REPO") or os.getcwd())
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def site_file(name):
-    """A site settings file (site_config.yaml, featured.yaml, verification.yaml, bluebook_years.yaml): the data
+    """A site settings file (site_config.yaml, verification.yaml, bluebook_years.yaml): the data
     repository's own site/<name> when it has one, else the toolkit's copy."""
     own = os.path.join(REPO, "site", name)
     return own if os.path.isfile(own) else os.path.join(HERE, name)
@@ -499,7 +499,7 @@ class Site(BR.BrowsePages, CP.CollectionPages):
         self.encounters = [e for e in self.events if not self.is_proceeding(e)]
         self.full_encounters = [e for e in self.encounters if not self.is_stub(e)]
         self.stub_encounters = [e for e in self.encounters if self.is_stub(e)]
-        fp = site_file("featured.yaml")
+        fp = os.path.join(HERE, "featured.yaml")      # always the toolkit's own: the records repository still holds its first list
         self.featured = (yaml.safe_load(open(fp, encoding="utf-8")) or {}).get("featured") or [] if os.path.exists(fp) else []
         self.proceedings = [e for e in self.events if self.is_proceeding(e)]
         self.member_of = defaultdict(list)       # record id -> [event ids]
