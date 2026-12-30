@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="/assets/map/maplibre-gl.css">
+<link rel="stylesheet" href="/assets/map/map.css">
+<script src="/assets/map/maplibre-gl.js" defer></script>
+<script src="/assets/map/map.js" defer></script>
+{% endblock %}
+{% block body %}
+<p class="eyebrow">Cases by place</p><h1>Map of cases</h1><p class="lead">{{ lead }}</p>
+<p>{{ without }} more cases have no pin: <a href="#no-pin">see which, and why</a>.</p>
+<noscript><p>The map and its list need JavaScript. The same cases are listed under <a href="/countries/">Countries</a> and <a href="/years/">Year by year</a>.</p></noscript>
+<div id="case-map" data-cases="/map/cases.json" data-outlines="/assets/map/outlines.json" data-style="{{ map.style or '' }}" hidden>
+<form class="map-filters" aria-label="Filter the cases">
+<label>From year<input type="number" name="from" inputmode="numeric" min="{{ first }}" max="{{ last }}" placeholder="{{ first }}"></label>
+<label>To year<input type="number" name="to" inputmode="numeric" min="{{ first }}" max="{{ last }}" placeholder="{{ last }}"></label>
+<label class="map-country">Country<select name="country"><option value="">All countries</option>{% for name, n in countries %}<option value="{{ name }}">{{ name }} ({{ n }})</option>{% endfor %}</select></label>
+<button type="reset" class="btn btn-ghost" hidden>Show all</button>
+</form>
+<p class="map-count" role="status"></p>
+<p class="map-skip"><a href="#map-list">Skip the map, go to the list</a></p>
+<div class="map-frame"><div class="map-view" role="region" aria-label="Map of cases"></div>
+<section class="map-card" tabindex="-1" aria-label="Opened pin" hidden></section></div>
+<p class="map-note" role="status" hidden></p>
+<ul class="map-key"><li><span class="pin-dot"></span>A town, base or landmark</li><li><span class="pin-dot area"></span>Somewhere in a wider area</li><li><span class="pin-dot many">12</span>Several cases: open to see them</li></ul>
+<h2 id="map-list" tabindex="-1">Cases shown</h2>
+<p class="map-list-note muted small"></p>
+<ul class="map-rows"></ul>
+<p><button type="button" class="btn btn-ghost map-more" hidden>Show more cases</button></p>
+</div>
+<h2 id="download">Google Earth file</h2>
+<p><a href="/map/cases.kml" download>Download all {{ total }} pins (KML)</a>, with a link to each case.</p>
+<h2 id="no-pin">Cases without a pin ({{ without }})</h2>
+{% for g in groups %}<details class="map-none"><summary>{{ g.heading }} ({{ g.cases|length }})</summary><ul>{% for c in g.cases %}<li><a href="{{ c.url }}">{{ c.title }}</a> <span class="muted small">{{ c.date }}</span></li>{% endfor %}</ul></details>
+{% endfor %}
+<h2 id="about-pins">About the pins</h2>
+<p>Each pin comes from the place the record names, looked up in a gazetteer; some were set by hand. A town is the finest level used for private places: no home, street address or private property is marked. When a case names several places, it has one pin, at the main or first one, and says so.</p>
+<p class="muted small">Coordinates: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, rounded, and the records' own text. Country outlines: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain. {% if map.style %}Background map: {% for c in map.credit %}<a href="{{ c.href }}">{{ c.text }}</a>{% if not loop.last %}, {% endif %}{% endfor %}; it is loaded from that service, which sees your internet address as any website does. {% endif %}Map software: <a href="https://maplibre.org/">MapLibre GL JS</a> (<a href="/assets/map/maplibre-gl-LICENSE.txt">licence</a>).</p>
+{% endblock %}

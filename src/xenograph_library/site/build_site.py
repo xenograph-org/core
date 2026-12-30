@@ -72,7 +72,9 @@ def site_file(name):
 with open(site_file("site_config.yaml"), encoding="utf-8") as _f:
     CFG = yaml.safe_load(_f)
 with open(os.path.join(HERE, "site_config.yaml"), encoding="utf-8") as _f:      # the menu and footer name pages this toolkit
-    CFG.update({k: v for k, v in yaml.safe_load(_f).items() if k in ("nav", "footer")})      # writes, so they are always its own
+    _own = yaml.safe_load(_f)
+    CFG.update({k: v for k, v in _own.items() if k in ("nav", "footer")})      # writes, so they are always its own
+    CFG.setdefault("map", _own["map"])     # a data repository's settings from before the map page have no `map`
 # How the collections are arranged for readers (sections, countries, plain names).
 with open(site_file("collections.yaml"), encoding="utf-8") as _f:
     COLS = yaml.safe_load(_f)
@@ -106,6 +108,8 @@ PL = _load_module("xenograph_places", os.path.join(HERE, "places.py"))
 # Browse pages: years, countries and the Project Blue Book hub (mixed into Site; see site/browse.py).
 BR = _load_module("xenograph_browse", os.path.join(HERE, "browse.py"))
 CP = _load_module("xenograph_collection_pages", os.path.join(HERE, "collection_pages.py"))
+# The map page: /map/, its data file and the Google Earth file (mixed into Site; see site/map_page.py).
+MP = _load_module("xenograph_map_page", os.path.join(HERE, "map_page.py"))
 # Narrative pages: opening notes to the end, Summary first, bracketed record citations as footnotes.
 NR = _load_module("xenograph_narrative", os.path.join(HERE, "narrative.py"))
 # Jinja2 setup (site/templating.py); the markup itself lives in site/templates/.
@@ -442,9 +446,10 @@ TPLR.env.globals["DOT"] = TPLR.render("partials/dot.html")   # the separator in 
 
 BR.bind(globals())
 CP.bind(**{k: globals()[k] for k in ("plural", "clip", "human_date", "first_sentence", "safe_id", "Html", "SEP")})
+MP.bind(**{k: globals()[k] for k in ("plural", "clip", "site_file", "CFG", "HERE")})
 
 
-class Site(BR.BrowsePages, CP.CollectionPages):
+class Site(BR.BrowsePages, CP.CollectionPages, MP.MapPages):
     _writer = None   # thread pool for output files (see write)
     _pending = {}
 
@@ -3691,6 +3696,7 @@ class Site(BR.BrowsePages, CP.CollectionPages):
             self.build_events_index()
             self.build_years()
             self.build_countries()
+            self.build_map()
             self.build_bluebook()
             self.build_government()
             self.build_about()

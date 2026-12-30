@@ -32,6 +32,7 @@ og_image:
 # Main navigation, in order. `current` lists the path prefixes that mark the item as the current section.
 nav:
   - {label: Cases, href: /events/, current: [/events/, /stubs/, /categories/, /years/, /countries/]}
+  - {label: Map, href: /map/, current: [/map/]}
   - {label: Blue Book, href: /blue-book/, current: [/blue-book/, /collections/project-blue-book/]}
   - {label: Government files, href: /government/, current: [/government/, /proceedings/]}
   - {label: Collections, href: /collections/, current: [/collections/]}
@@ -56,6 +57,7 @@ footer:
         - {label: Cases, href: /events/}
         - {label: Year by year, href: /years/}
         - {label: Countries, href: /countries/}
+        - {label: Map, href: /map/}
         - {label: Project Blue Book, href: /blue-book/}
         - {label: Government files, href: /government/}
         - {label: Collections, href: /collections/}
@@ -98,6 +100,16 @@ home:
   suggestions_min: 3                # fewer than this: the featured cases are added
   recent_count: 10                  # rows in "New and revised"
   recent_countries: 2               # most countries named in one of those rows
+
+# The map page (/map/). `style`: the background map, a MapLibre style address from a service that needs
+# no key. An empty address leaves the site's own country outlines, which also show whenever the service
+# does not answer. `credit`: who the page names for the background; keep it in step with the service (docs/map.md).
+map:
+  style: https://tiles.openfreemap.org/styles/positron
+  credit:
+    - {text: OpenFreeMap, href: "https://openfreemap.org/"}
+    - {text: "© OpenMapTiles", href: "https://openmaptiles.org/"}
+    - {text: "data from OpenStreetMap", href: "https://www.openstreetmap.org/copyright"}
 
 # How many items a list shows before it is cut or turned compact.
 limits:

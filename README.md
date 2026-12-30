@@ -12,9 +12,9 @@ catalog decides where it leads.
 ## Install
 
 ```sh
-pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.2.10"
+pip install "xenograph-library @ git+https://github.com/xenograph-org/core@v0.2.11"
 # with the site search index (Pagefind) and Parquet output:
-pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.2.10"
+pip install "xenograph-library[site,tables] @ git+https://github.com/xenograph-org/core@v0.2.11"
 ```
 
 Python 3.10 or later. The version is pinned in `pyproject.toml` and `src/xenograph_library/__init__.py`; a data
@@ -78,6 +78,7 @@ a push or a deployment stops and says what to publish.
 | `src/xenograph_library/librarian/` | the librarian commands, the front desk and generated repositories, the library checks |
 | `tests/` | unit tests and fixtures: bad records the validator must refuse, invented ghost records for a second topic, catalogs the check must refuse |
 | `docs/librarian.md` | the librarian commands: arguments, the safe order of a move, undo, resume |
+| `docs/map.md` | the map of cases (`/map/`): where the pins come from, how to add new ones, the background map, licences |
 
 The modules were moved from the archive repository as they were. Each still runs as a script with its own options;
 the `library` command runs it, and the data repository comes from `--repo` (environment variable `XENO_DATA_REPO`).

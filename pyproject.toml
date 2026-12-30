@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xenograph-library"
-version = "0.2.10"
+version = "0.2.11"
 description = "Xenograph library toolkit: schema, vocabularies, validator, table and site builders, split and catalog tools"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -34,4 +34,4 @@ where = ["src"]
 namespaces = true
 
 [tool.setuptools.package-data]
-"*" = ["*.yaml", "*.json", "*.html", "*.js", "*.mjs", "*.css", "*.svg", "*.md", "*.txt"]
+"*" = ["*.yaml", "*.json", "*.html", "*.js", "*.mjs", "*.css", "*.svg", "*.md", "*.txt", "*.tsv"]

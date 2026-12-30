@@ -2,4 +2,4 @@
 
 Every data repository of the library pins one release of this package and runs it through the `library` command.
 """
-__version__ = "0.2.10"
+__version__ = "0.2.11"

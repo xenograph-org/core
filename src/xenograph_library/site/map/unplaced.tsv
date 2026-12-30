@@ -1,0 +1,151 @@
+id	reason	source	place_text	note
+evt-aaro-briefing-2022-12-16	not a place	matched	Pentagon media roundtable on AARO with Ronald Moultrie and Sean Kirkpatrick	
+evt-aaro-hrr-release-2024-03-08	not a place	matched	AARO Historical Record Report, Volume I, released	
+evt-aaro-ornl-specimen-release-2024-07-11	not a place	matched	AARO and Oak Ridge National Laboratory papers on a magnesium-bismuth specimen, released	
+evt-airship-wave-1896-1897	too wide	by hand	California, Nevada, Nebraska, Kansas, Iowa, Missouri, Illinois, Wisconsin, Michigan and Texas, United States	ten states
+evt-animal-mutilations-1970s	too wide	by hand	Western and plains United States, with a focus on Colorado, New Mexico and Wyoming	western and plains states
+evt-apollo-11-1969	not on Earth	matched	Cislunar space and lunar orbit	
+evt-apollo-12-1969	not on Earth	matched	Cislunar space, lunar orbit and the Moon	
+evt-apollo-14-1971	not on Earth	matched	Cislunar space, lunar orbit and the Moon	
+evt-apollo-16-1972	not on Earth	matched	Cislunar space and lunar orbit	
+evt-apollo-17-1972	not on Earth	matched	Cislunar space and the Moon	
+evt-apollo-8-1968	not on Earth	matched	Cislunar space	
+evt-asne-ufo-panel-1967-04-22	not a place	matched	American Society of Newspaper Editors UFO panel	
+evt-atlantic-azores-1952-09-26	not found	by hand	North Atlantic, north-west of the Azores	open sea, distance from the Azores not in the place text
+evt-atlantic-w386-2019-02-13	not found	by hand	Atlantic Ocean, warning area W-386 (NAS Patuxent River Test Track), off Maryland	a warning area at sea, not in the gazetteer
+evt-barber-egg-retrieval-2025	no place named	by hand	Jake Barber's account of a helicopter lift of an egg-shaped object	the title and region name no place
+evt-bermuda-radar-1950-08-24	not found	by hand	Atlantic, about 250 miles south-west of Bermuda (NICAP wording; the file gives coordinates)	open sea, about 250 miles from Bermuda
+evt-capitol-uap-press-2026-06-09	not a place	matched	Capitol news conference on UAP declassification and whistleblower immunity	
+evt-caus-v-dia-foia-1980	not a place	matched	Citizens Against UFO Secrecy FOIA lawsuit against the Defense Intelligence Agency	
+evt-caus-v-faa-foia-1980	not a place	matched	Citizens Against UFO Secrecy FOIA lawsuit against the Federal Aviation Administration	
+evt-caus-v-nsa-foia-1980	not a place	matched	Citizens Against UFO Secrecy FOIA lawsuit against the NSA	
+evt-cfi-podesta-press-event-2002	not a place	matched	Coalition for Freedom of Information launch news conference with John Podesta, Washington	
+evt-charlton-wiltshire-1963-07-16	ambiguous	by hand	Charlton, Wiltshire (postal address Dorset)	Wiltshire has several places called Charlton; the postal address is Dorset
+evt-cia-haines-study-release-1997	not a place	matched	CIA study of its role in the UFO issue made public	
+evt-citizen-hearing-disclosure-2013-05	not a place	matched	Citizen Hearing on Disclosure, National Press Club, Washington	
+evt-closed-uap-briefings-2026	not a place	matched	Closed congressional UAP briefings	
+evt-cochise-new-mexico-1955-01-01	ambiguous	by hand	Cochise, New Mexico (as filed; no such New Mexico place found)	the file says New Mexico, where no such place is found
+evt-cochise-new-mexico-1955-02-01	ambiguous	by hand	Airway Green 5, 20 miles east of Cochise (the file says New Mexico; NICAP says Arizona)	the sources differ on the state
+evt-codner-alberta-1968-07-30	not found	by hand	Codner, Alberta (near Rocky Mountain House)	the place is not in the gazetteer under the name given
+evt-condon-report-release-1969-01	not a place	matched	Condon Report and National Academy of Sciences review made public	
+evt-condon-study-1966-1969	not a place	matched	University of Colorado UFO study	
+evt-crab-island-1977-04	not found	by hand	Ilha dos Caranguejos	the island has namesakes; the region is not given
+evt-cseti-congressional-briefing-1997-04	not a place	matched	Briefing of congressional staff on UFOs organised by Steven Greer, Washington	
+evt-disclosure-forum-2026-06-25	not a place	matched	Disclosure Forum 2026, Kennedy Caucus Room, Washington	
+evt-disclosure-project-npc-2001-05-09	not a place	matched	Disclosure Project press conference, National Press Club, Washington	
+evt-dover-atlantic-1964-08-18	not found	by hand	North Atlantic, about 200 miles east of Dover, Delaware, per Blue Book (SUNlite: about 300 miles east of Cape Cod)	open sea; the sources place it 200 miles off Dover or 300 off Cape Cod
+evt-east-coast-fireball-1990-01-28	too wide	by hand	Eastern United States	eastern United States
+evt-eastern-canada-fireball-1981-05-24	too wide	by hand	Eastern Canada (Quebec, New Brunswick, Labrador)	Quebec to Labrador
+evt-eastern-usa-spiral-cloud-1986-08-12	too wide	by hand	eastern United States, Ontario and Quebec	eastern United States, Ontario and Quebec
+evt-eclipse-flight-photographs-1954-06-30	too wide	by hand	Over Scandinavia (Norway per later accounts; flight position not stated in the 1954 press)	over Scandinavia, position not stated
+evt-elberton-alabama-1952-10-24	not found	by hand	Elberton, Alabama (as given in the report); flight out of Lake Charles AFB, Louisiana	place as given in the report
+evt-fbi-pilot-lights-2023-2024	too wide	by hand	North Atlantic and United States airspace	North Atlantic and United States airspace
+evt-fbi-september-2023-sighting	no place named	by hand	A U.S. test site (place and agency redacted)	the place is redacted
+evt-foo-fighters-1944-1945	too wide	by hand	Rhine valley (France and Germany), Germany, Hungary, China, Japan and the western Pacific	Europe and the Pacific
+evt-france-reentry-1990-11-05	too wide	by hand	France and neighbouring countries	France and neighbouring countries
+evt-gao-roswell-report-release-1995-07-28	not a place	matched	GAO report on Roswell records released	
+evt-gemini-10-1966	not on Earth	matched	Earth orbit	
+evt-gemini-11-1966	not on Earth	matched	Low Earth orbit	
+evt-gemini-12-1966	not on Earth	matched	Low Earth orbit	
+evt-gemini-4-1965	not on Earth	matched	Earth orbit	
+evt-gemini-5-1965	not on Earth	matched	Low Earth orbit	
+evt-gemini-7-1965	not on Earth	matched	Low Earth orbit	
+evt-gemini-9-1966	not on Earth	matched	Low Earth orbit	
+evt-gilligan-ohio-governor-1973-10	ambiguous	by hand	Southeast Michigan or northwest Ohio, United States	Michigan or Ohio
+evt-grenada-un-1978	not a place	matched	Grenada's UFO proposal at the United Nations	
+evt-gsw-v-cia-foia-1977	not a place	matched	Ground Saucer Watch FOIA lawsuit against the CIA	
+evt-hasc-tal-hearing-2025-05-01	not a place	matched	House Armed Services Tactical Air and Land Forces subcommittee hearing on UAS and counter-UAS	
+evt-hasc-ufo-hearing-1966-04-05	not a place	matched	House Armed Services Committee hearing on unidentified flying objects	
+evt-hcoa-doe-oversight-hearing-2024-05-23	not a place	matched	House Oversight hearing "Oversight of the U.S. Department of Energy"	
+evt-hearing-2022-05-17	not a place	matched	House Intelligence subcommittee open hearing on unidentified aerial phenomena	
+evt-hearing-2023-04-19	not a place	matched	Senate Armed Services emerging-threats subcommittee hearing on AARO	
+evt-hearing-2024-11-13	not a place	matched	House Oversight joint hearing 'Unidentified Anomalous Phenomena	
+evt-hearing-2024-11-19	not a place	matched	Senate Armed Services Subcommittee open hearing on AARO	
+evt-hearing-2024-12-10	not a place	matched	House Homeland Security hearing on unmanned aircraft threats	
+evt-hearing-2025-04-29	not a place	matched	House Oversight subcommittee hearing on drone incursions over military installations	
+evt-hearing-2025-09-09	not a place	matched	House Oversight declassification task force hearing on UAP transparency and whistleblowers	
+evt-house-oversight-uap-hearing-2023	not a place	matched	Washington, D.C.	
+evt-house-ufo-symposium-1968-07-29	not a place	matched	House Committee on Science and Astronautics Symposium on Unidentified Flying Objects	
+evt-hynek-press-conference-1966-03-25	not a place	matched	J. Allen Hynek's press conference on the Michigan sightings, Detroit Press Club	
+evt-iran-formation-2022-08-26	not found	by hand	Over water, Iran (U.S. Central Command area of responsibility)	over water, sea not named
+evt-japan-2023	too wide	by hand	U.S. Indo-Pacific Command area (catalog: Japan)	an Indo-Pacific command area
+evt-japan-korea-radar-1951-1952	too wide	by hand	Japan, Korea and nearby waters	Japan, Korea and nearby waters
+evt-juniata-pennsylvania-1956-08-27	ambiguous	by hand	Juniata, Pennsylvania, United States	the name fits a town and a county in Pennsylvania
+evt-kazakhstan-1960-08-16	ambiguous	by hand	Geophysical camp, Kazakh SSR (near Koktal)	Kazakhstan has several places called Koktal
+evt-korea-1952-06-20	not found	by hand	West-central Korea (CT grid area)	only a map grid area is given
+evt-la-camp-louisiana-1960	not found	by hand	La Camp area, Louisiana (south-west of La Camp, near Fort Polk)	the place is not in the gazetteer
+evt-ladakh-1968	too wide	by hand	Himalaya: Ladakh, Sikkim, Bhutan, Nepal	Ladakh, Sikkim, Bhutan and Nepal
+evt-linke-gleimershausen-1952	ambiguous	by hand	Oskar Linke's account of a disc and two figures near Hasselbach	Germany has several places called Hasselbach
+evt-lords-ufo-debate-1979-01-18	not a place	matched	House of Lords debate on unidentified flying objects	
+evt-mediterranean-sea-2024-01-25	too wide	by hand	Mediterranean Sea or Greece (catalog and file title differ; coordinates partly redacted)	the sources name a whole sea or a country
+evt-mercury-atlas-6-1962	not on Earth	matched	Low Earth orbit	
+evt-mercury-atlas-7-1962	not on Earth	matched	Low Earth orbit	
+evt-mercury-atlas-8-1962	not on Earth	matched	Low Earth orbit	
+evt-mercury-atlas-9-1963	not on Earth	matched	Low Earth orbit	
+evt-mercury-redstone-4-1961	not on Earth	by hand	Atlantic Ocean splashdown area	space flight
+evt-mexico-2003-09-12	not a place	matched	Mexico City, Mexico	
+evt-middle-east-mq9-sphere-2022	too wide	by hand	Apparently spherical object seen by an MQ-9 in the Middle East	Middle East
+evt-mission-report-light-1969-08-22	no place named	by hand	Position not stated; the mission route entries run around Cuba, the Yucatan Channel and the Gulf of Mexico	position not stated
+evt-mj12-cutler-twining-find-1985-07	not a place	matched	MJ-12	
+evt-mj12-fbi-afosi-1988	not a place	matched	MJ-12	
+evt-mj12-film-shandera-1984-12	not a place	matched	MJ-12	
+evt-mj12-majestic-documents-1994	not a place	matched	MJ-12	
+evt-mj12-public-release-1987	not a place	matched	MJ-12	
+evt-nasa-uap-public-meeting-2023-05-31	not a place	matched	NASA UAP independent study team public meeting	
+evt-nasa-uap-report-2023-09-14	not a place	matched	NASA UAP independent study team report and press conference	
+evt-navy-f18-sphere-2021	no place named	by hand	Spherical object passing a Navy F-18	the title and region name no place
+evt-navy-videos-release-2020-04-27	not a place	matched	Defense Department release of three Navy videos	
+evt-ndaa-fy2024-uap-provisions-2023	not a place	matched	UAP provisions of the FY2024 NDAA, Secs. 1841-1843	
+evt-ndaa-fy2026-uap-amendment-2025	not a place	matched	UAP Disclosure Act amendment SA 3111 to the FY2026 NDAA	
+evt-ndaa-fy2027-uap-provisions-2026	not a place	matched	UAP provisions in the FY2027 defense authorization bills	
+evt-north-atlantic-marcala-1950-08-04	too wide	by hand	North Atlantic, off the U.S. east coast	North Atlantic
+evt-northeast-fireball-1990-02-18	too wide	by hand	Northeastern United States and Nova Scotia	northeastern United States and Nova Scotia
+evt-northeastern-orbs-2024-10	too wide	by hand	Northeastern United States (place withheld)	northeastern United States, place withheld
+evt-northeastern-orbs-2024-11	too wide	by hand	Northeastern United States (place withheld)	northeastern United States, place withheld
+evt-northeastern-orbs-2025	too wide	by hand	Northeastern United States (place withheld)	northeastern United States, place withheld
+evt-northeastern-red-orb-2022-03	too wide	by hand	Northeastern United States (place withheld)	northeastern United States, place withheld
+evt-northeastern-report-2024-12	too wide	by hand	Northeastern United States (place redacted in the release)	northeastern United States, place redacted
+evt-northeastern-triangle-orbs-2021-11	too wide	by hand	Northeastern United States (place withheld)	northeastern United States, place withheld
+evt-npc-pilots-press-conference-2007-11-12	not a place	matched	National Press Club press conference with pilots and officials on UFOs, Washington	
+evt-nsa-in-camera-affidavit-release-2005-11	not a place	matched	NSA releases the redacted in camera affidavit of 1980	
+evt-nsa-ufo-release-1996-03	not a place	matched	NSA releases 240 pages of UFO records to a researcher	
+evt-obrien-committee-1966	not a place	matched	Air Force Scientific Advisory Board ad hoc committee on Project Blue Book	
+evt-odni-preliminary-assessment-2021-06-25	not a place	matched	ODNI Preliminary Assessment on Unidentified Aerial Phenomena	
+evt-operation-mainbrace-north-atlantic-1952-09-14	too wide	by hand	North Atlantic between Ireland and Iceland per the Berliner list; the listing gives only "Operation Mainbrace"	North Atlantic
+evt-pa-house-ct-meeting-2026-06-30	not a place	matched	Pennsylvania House Communications & Technology Committee informational meeting on anomalous objects and signals	
+evt-project-magnet-second-storey-1950-1954	not a place	matched	Project Magnet	
+evt-pursue-launch-2026-05-08	not a place	matched	Launch of PURSUE and release 1	
+evt-red-light-power-lines-1987	no place named	by hand	Place redacted in the release	the place is redacted
+evt-robertson-panel-1953-01	not a place	matched	Robertson panel	
+evt-sac-bases-1975-11	too wide	by hand	Maine, Michigan, Montana and North Dakota, United States; Ontario, Canada	bases in four states and Ontario
+evt-samford-press-conference-1952-07-29	not a place	matched	Air Force press conference on the Washington sightings	
+evt-senior-usic-official-facility-2025	no place named	by hand	A test range at a sensitive military facility, western United States	a facility in the western United States
+evt-shootdowns-2023	too wide	by hand	Alaska, Canada (Yukon), the continental United States, the Atlantic off South Carolina, Lake Huron	Alaska to the Atlantic
+evt-skylab-1973	not on Earth	matched	Earth orbit	
+evt-south-asia-mq9-trail-2023	too wide	by hand	South Asia (location undisclosed)	South Asia
+evt-southeast-reports-1952-09	too wide	by hand	Georgia, Alabama and neighbouring states, United States	Georgia, Alabama and neighbouring states
+evt-southern-africa-reports-1950-1953	too wide	by hand	South Africa and Southern Rhodesia	South Africa and Southern Rhodesia
+evt-sts-115-2006	not on Earth	matched	Earth orbit (Space Shuttle Atlantis)	
+evt-sts-29-discovery-radio-remark-1989	not on Earth	by hand	Low-Earth orbit; heard by radio in Maryland	space flight
+evt-sts-48-1991	not on Earth	matched	Low-Earth orbit	
+evt-sts-61-1993	not on Earth	matched	Low-Earth orbit	
+evt-sts-61c-1986	not on Earth	matched	STS-61C photographs of a dark object	
+evt-sts-80-1996	not on Earth	matched	Low-Earth orbit	
+evt-the-two-human-individual-metamorphosis-1975	too wide	matched	Oregon, California, Colorado, Utah, Nebraska and Arizona, United States	6 states or countries
+evt-transmission-control-center-object-2018-12	no place named	by hand	An electrical transmission control center (site not stated)	the site is not stated
+evt-us-executive-actions-uap-2026	not a place	matched	U.S. executive actions on UAP outside the PURSUE file releases	
+evt-usaf-blue-book-termination-1969-12-17	not a place	matched	Air Force announces the end of Project Blue Book	
+evt-usaf-case-closed-briefing-1997-06-24	not a place	matched	Air Force "Case Closed" press conference, Pentagon	
+evt-usaf-roswell-report-release-1994-09-08	not a place	matched	Air Force Roswell report released	
+evt-usaf-special-report-14-release-1955-10-25	not a place	matched	Air Force releases Project Blue Book Special Report No. 14	
+evt-ussr-crescents-1967-09-04	too wide	by hand	USSR (places not given)	USSR, places not given
+evt-ussr-crescents-1967-09-19	too wide	by hand	Ukraine and the lower Volga region, USSR	Ukraine and the lower Volga
+evt-virginia-2023-02-02	not on Earth	matched	Virginia (HEF given as origin and destination; the orbit position is not stated)	
+evt-virginia-coast-navy-2025	not found	by hand	Atlantic off Virginia, United States	open sea, distance from the coast not stated
+evt-voskhod-1-1964	not on Earth	matched	Low Earth orbit	
+evt-voskhod-2	not on Earth	matched	Low Earth orbit	
+evt-western-north-america-light-1990-01-25	too wide	by hand	Minnesota and the western half of the United States	Minnesota and the western United States
+evt-western-us-event-2023-10	too wide	by hand	Western United States (site withheld)	western United States, site withheld
+evt-wisconsin-students-sighting	not found	by hand	University of Wisconsin students' sighting	the university is named, not the place of the sighting
+evt-woodside-manitoba-1975-09-03	not found	by hand	Woodside, Manitoba	the place is not in the gazetteer under the name given
+evt-yemen-mq9-hellfire-2024-10-30	not found	by hand	Off the coast of Yemen (sea area not given)	off Yemen, sea not named
