@@ -1,7 +1,16 @@
-# The "Popular" section at the top of the home page: well-known events and collections, in display order.
+# The "Famous cases" section of the home page: the best-known cases, oldest first (Chris, 30 Dec 2026: actual famous
+# cases, not the ones the archive happened to start with).
 # Edit freely; any event (evt-) or collection (col-) ID works. IDs that don't exist are skipped (check_site warns).
 featured:
+  - {id: evt-arnold-mount-rainier-1947-06, note: "The pilot's report that gave newspapers the phrase \"flying saucer\"."}
   - {id: evt-roswell-1947, note: "The 1947 New Mexico debris recovery and everything said about it since."}
-  - {id: col-pursue, note: "The Department of War's 2026 UAP file releases on war.gov/UFO."}
-  - {id: evt-dexter-hillsdale-1966, note: "The Michigan sightings behind the 'swamp gas' explanation."}
-  - {id: evt-florence-1954, note: "The football match stopped by objects over the stadium."}
+  - {id: evt-washington-dc-1952-07, note: "Two weekends of radar targets and lights reported over the capital."}
+  - {id: evt-hill-new-hampshire-1961-09-19, note: "A couple's night drive and the abduction account that followed."}
+  - {id: evt-socorro-new-mexico-1964-04-24, note: "A police officer's report of a landed object and two figures."}
+  - {id: evt-pascagoula-mississippi-1973-10-11, note: "Two men fishing said they were taken aboard an object."}
+  - {id: evt-walton-arizona-1975-11-05, note: "A forestry worker missing for five days, and his crew's account."}
+  - {id: evt-tehran-iran-1976-09, note: "Iranian jet crews sent after a bright object reported instrument failures."}
+  - {id: evt-rendlesham-forest-1980-12, note: "US Air Force personnel report lights in the woods beside an English base."}
+  - {id: evt-belgian-wave-1989-1990, note: "Months of triangle reports, and a night when F-16s were sent up."}
+  - {id: evt-phoenix-lights-1997, note: "Lights reported across Arizona on one March evening."}
+  - {id: evt-nimitz-tic-tac-2004-11-14, note: "Navy pilots' encounter off California, later known for its infrared video."}
