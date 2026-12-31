@@ -1,14 +1,15 @@
-# The map of cases (`/map/`)
+# The map of cases and reports (`/map/`)
 
-A world map of the full cases, built with the front desk. This file says where the pins come from, how to add new ones,
+A world map of the full cases and the witness reports, built with the front desk. This file says where the pins come from, how to add new ones,
 what the page needs and what it may cost to change.
 
 | Part | File |
 |---|---|
 | Coordinates, one row per case | `site/map/places.tsv` |
 | Cases without a pin, with the reason | `site/map/unplaced.tsv` |
-| The script that writes both | `site/geocode.py` |
-| The page, its data file and the Google Earth file | `site/map_page.py`, `site/templates/pages/map.html` |
+| The same two tables for the witness reports | `site/map/report-places.tsv`, `report-unplaced.tsv` |
+| The script that writes them | `site/geocode.py` |
+| The page, its data files and the Google Earth files | `site/map_page.py`, `site/templates/pages/map.html` |
 | What runs in the browser | `site/map/map.js`, `site/map/map.css` |
 | Country outlines | `site/map/outlines.json` |
 | Map software and its licence | `site/map/maplibre-gl.js`, `maplibre-gl.css`, `maplibre-gl-LICENSE.txt` |
@@ -52,7 +53,7 @@ is; it is used only as an area, with one decimal. `tests/test_map.py` checks eve
 - Pins are ordinary buttons laid over the map. They need no fonts or pictures from the background service.
 - The view, the filters and the opened case are in the address:
   `/map/#map=5/46/2&from=1954&to=1954&country=France&case=<slug>`. All parts are optional.
-- The list under the map holds the cases in the visible part of the map that match the filters. If the browser cannot
+- The list under the map holds the cases, then the reports, in the visible part of the map that match the filters. If the browser cannot
   draw the map, it holds every case that matches the filters.
 - Links go to each case's permanent address (`/events/<slug>/`).
 
@@ -66,23 +67,43 @@ shows it by itself). It promises no uptime and may stop without notice. Its file
 change the service, put another MapLibre style address in `map.style` in `site_config.yaml` and change `map.credit`.
 To use only the outlines, leave the address empty.
 
-## Data file, and how it can grow
+## Data files
 
 `/map/cases.json` holds `fields` (the names of the columns), `rows` (one short list per case) and the tables `exact`,
 `places` and `countries`, which hold each repeated text once; a row points at them by number. An entry of `exact` is
 `[text, 1 for a town or landmark, 0 for a wider area]`. `path` is the case's slug, or a full path starting with `/`
 when the page is not under `/events/`. About 1,400 cases take under 300 KB.
 
-For about 25,000 witness reports the same layout is kept, in more than one file:
+The witness reports come in files of their own:
 
-1. `python -m xenograph_library.site.geocode --records reports` adds their rows to the same tables, by record ID.
-2. The page gets one file per square of 10 degrees, `/map/reports/<lat>_<lon>.json`, with the same `fields`, `rows` and
-   tables and `"kind": "reports"`, and a small `/map/reports/index.json` with each square's count per decade and
-   country, so that the zoomed-out map and the counts need no other file.
-3. `map.js` loads the squares in view from zoom 5 on. Its grouping compares each case only with its neighbours, so its
-   work grows in step with the number of pins.
+- `/map/reports/index.json` holds one list per column for all reports: `lat` and `lon` in hundredths of a degree, `when`
+  (19570104; 0 for a missing month or day, or all 0 without a year), `country` and `collection` (numbers in the tables
+  `countries` and `collections`) and `flags` (1: a town or landmark; 2: belongs to a full case). `files` lists
+  `[file name, number of its first row]`. With it the map groups, filters and counts every report at every zoom.
+- `/map/reports/<lat>_<lon>_<n>.json` holds the details of the reports in one square of 10 degrees, at most 400 in a
+  file: `path` (the page is `/records/<path>/`), `title`, `date`, `exact`, `place` and `cases` (the full cases it belongs
+  to, as `[address, title]`). A file is read when a pin or a part of the list needs it.
+- `/map/reports/no-pin-<reason>.json` lists the reports without a pin, read when that list is opened.
+- `/map/reports.kmz` is the zipped Google Earth file.
 
-None of the three is built yet; the script accepts `--records reports`, but no report table is published.
+An index with counts only, per square, decade and country, was considered first. It would be smaller, but the page could
+not group, filter by collection and count exactly before it had read most of the detail files.
+
+## Witness reports
+
+```
+python -m xenograph_library.site.geocode --records reports --data <repo>/data --gazetteer <folder>
+```
+
+writes `report-places.tsv` and `report-unplaced.tsv`, by record ID. The tables of the full cases are not opened for
+writing. How a report's place is read is in the script's help (rule 6); the main point is that a national archive's own
+files are read inside its country unless the text names another. A place that cannot be settled gets no pin. When the
+two tables are missing, the page is the map of cases alone. A report added later without a row is listed as "Not placed yet".
+
+On the page the cases are read and drawn first, then the index of the reports. Cases are round pins, reports square ones;
+the two are grouped apart, and a pin of reports that would lie under a pin of cases is moved aside. The address has three
+more parts: `show=cases` or `show=reports` (both without it), `collection=<name>`, and `report=<path>&at=<lat>/<lon>` for
+an opened report. Beside a report's own coordinate the page gives the country only.
 
 ## Licences
 

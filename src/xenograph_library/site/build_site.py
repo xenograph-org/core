@@ -446,7 +446,7 @@ TPLR.env.globals["DOT"] = TPLR.render("partials/dot.html")   # the separator in 
 
 BR.bind(globals())
 CP.bind(**{k: globals()[k] for k in ("plural", "clip", "human_date", "first_sentence", "safe_id", "Html", "SEP")})
-MP.bind(**{k: globals()[k] for k in ("plural", "clip", "site_file", "CFG", "HERE")})
+MP.bind(**{k: globals()[k] for k in ("plural", "clip", "human_date", "safe_id", "site_file", "CFG", "HERE")})
 
 
 class Site(BR.BrowsePages, CP.CollectionPages, MP.MapPages):

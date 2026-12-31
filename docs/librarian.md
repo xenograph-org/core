@@ -1,6 +1,6 @@
 # Librarian commands (stage 2)
 
-Status: **built** (toolkit 0.2.11). This document gives each command's arguments, the safe order, how an operation is
+Status: **built** (toolkit 0.2.12). This document gives each command's arguments, the safe order, how an operation is
 undone and how a half-finished one is picked up again. Where the built commands differ from the first specification,
 the section says so under "Differences from the first specification" at the end.
 

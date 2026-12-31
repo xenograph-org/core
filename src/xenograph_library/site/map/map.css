@@ -1,5 +1,5 @@
 /* The map page only (/map/). Colours are the site's own tokens (site.css). */
-:root { --pin: var(--teal); --pin-text: var(--white); --pin-edge: var(--card); --sea: #DCE3E4; --land: #F4F3EF; }
+:root { --pin: var(--teal); --pin-text: var(--white); --pin-edge: var(--card); --sea: #DCE3E4; --land: #F4F3EF; --rep: var(--amber-ink); --rep-soft: var(--amber-tint); }
 .map-filters { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-10); align-items: end; margin: var(--space-16) 0 var(--space-8); }
 .map-filters label { display: grid; gap: var(--space-4); font: 600 var(--fs-14)/var(--lh-120) var(--f-body); color: var(--sec); min-width: 0; }
 .map-filters input, .map-filters select { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-10); border: 1px solid var(--field-line); border-radius: var(--r); background: var(--card); color: var(--ink); font: 400 var(--fs-16)/var(--lh-120) var(--f-body); }
@@ -21,6 +21,25 @@
 .pin-dot.many { width: auto; min-width: 32px; height: 32px; padding: 0 var(--space-6); border-radius: 16px; color: var(--pin-text); font: 600 var(--fs-13)/var(--lh-100) var(--f-body); }
 .pin-dot.many.big { min-width: 40px; height: 40px; border-radius: 20px; }
 .map-pin[aria-expanded="true"] .pin-dot { outline: 3px solid var(--ink); outline-offset: 2px; }
+/* witness reports: square and brown beside the round, green cases */
+.map-pin.of-reports { width: 40px; height: 40px; }
+.map-pin:not(.of-reports) { z-index: 1; }
+.pin-rep { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 11px; height: 11px; border-radius: 1px; background: var(--rep); box-shadow: 0 0 0 1.5px var(--pin-edge); transform: rotate(45deg); }
+.pin-rep.area { background: var(--pin-edge); border: 2px solid var(--rep); }
+.pin-rep.many { width: auto; min-width: 26px; height: 24px; padding: 0 var(--space-4); border: 1.5px solid var(--rep); border-radius: 4px; background: var(--rep-soft); color: var(--rep); font: 600 var(--fs-12)/var(--lh-100) var(--f-body); transform: none; }
+.pin-rep.many.big { min-width: 32px; height: 28px; }
+.map-pin:focus-visible .pin-rep, .map-pin[aria-expanded="true"] .pin-rep { outline: 3px solid var(--ink); outline-offset: 2px; }
+.map-show-what { min-width: 0; margin: 0; padding: 0; border: 0; }
+.map-show-what legend { padding: 0 0 var(--space-4); font: 600 var(--fs-14)/var(--lh-120) var(--f-body); color: var(--sec); }
+.map-show-what div { display: flex; border: 1px solid var(--field-line); border-radius: var(--r); background: var(--card); overflow: hidden; }
+.map-filters .map-show-what label { position: relative; display: flex; flex: 1 1 auto; }
+.map-show-what label + label { border-left: 1px solid var(--field-line); }
+.map-filters .map-show-what input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.map-show-what span { display: flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-8); min-height: 42px; padding: 0 var(--space-12); color: var(--ink); font: 500 var(--fs-15)/var(--lh-120) var(--f-body); white-space: nowrap; }
+.map-show-what input:checked + span { background: var(--teal-tint); color: var(--teal-ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--teal); }
+.map-show-what input:focus-visible + span { outline: 3px solid var(--teal); outline-offset: -3px; }
+.map-show-what i.pin-dot { width: 12px; height: 12px; border-width: 1px; }
+.map-member { padding: var(--space-6) var(--space-10); border-left: 3px solid var(--teal); background: var(--teal-tint); }
 .map-card { position: absolute; left: var(--space-8); right: var(--space-8); bottom: var(--space-8); z-index: 5; max-height: 62%; overflow-y: auto; padding: var(--space-14); background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 10px 30px rgba(18, 20, 23, .24); }
 .map-card:focus { outline: none; }
 .map-card h2 { margin: 0 52px var(--space-8) 0; font-size: var(--fs-18); line-height: var(--lh-130); }
@@ -44,10 +63,12 @@
 .maplibregl-ctrl-group button { width: 44px; height: 44px; }
 @media (min-width: 721px) {
   .map-filters { grid-template-columns: 130px 130px minmax(200px, 320px) auto; justify-content: start; }
+  .map-filters.with-reports { grid-template-columns: auto 100px 100px minmax(150px, 1fr) minmax(150px, 1fr) auto; }
   .map-view { height: 68vh; }
   .map-card { left: auto; right: var(--space-12); bottom: auto; top: var(--space-12); width: 340px; max-height: calc(100% - 60px); }
 }
 @media (max-width: 720px) {
-  .map-country { grid-column: 1 / -1; grid-row: 1; }
+  .map-filters:not(.with-reports) .map-country, .map-show-what { grid-column: 1 / -1; }
+  .map-filters:not(.with-reports) .map-country { grid-row: 1; }
   .map-filters .btn { grid-column: 1 / -1; }
 }

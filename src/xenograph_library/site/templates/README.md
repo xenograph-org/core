@@ -69,7 +69,7 @@ To make the whole site airier, scale the `--space-*` values; to make text larger
 | topics and claims | `pages/topics.html`, `topic.html`, `claims.html`, `claim.html`; `macros/claim.html` |
 | records (document, report, person, analysis ...), index, Books and media, write-ups | `pages/record.html`, `records.html`, `media.html`, `source_writeup.html`; `macros/record.html`, `partials/record_*.html` |
 | years, countries, Project Blue Book, a Blue Book case | `pages/years.html`, `year.html`, `countries.html`, `country.html`, `bluebook*.html`; `macros/browse.html`, `partials/browse_*.html` |
-| map of cases | `pages/map.html`; script and style in `site/map/`; the background map is `map:` in `site/site_config.yaml` (docs/map.md) |
+| map of cases and reports | `pages/map.html`; script and style in `site/map/`; the background map is `map:` in `site/site_config.yaml` (docs/map.md) |
 | search, about (method), about the archive, data, API, 404 | `pages/search.html`, `about.html`, `about_archive.html`, `data.html`, `api.html`, `404.html` |
 
 Page-type templates start with `{% extends "base.html" %}` and fill `{% block body %}`; `base.html` also has the blocks
